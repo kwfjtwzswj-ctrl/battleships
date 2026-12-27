@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Battleships</title>
+<meta name="description" content="Hide your fleet and sink everyone else's. Battleships for two to six players, on one device or online.">
+<meta name="theme-color" content="#4b5961" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#232d33" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Battleships">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:Saira;font-weight:400 700;font-display:swap;src:url(fonts/saira.woff2) format('woff2')}
+@font-face{font-family:'Saira Stencil One';font-weight:400;font-display:swap;src:url(fonts/saira-stencil-one.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#d9e0e4,#0f1519);--ink:light-dark(#15212a,#e6ecef);--case:light-dark(#4b5961,#232d33);--case2:light-dark(#3c4850,#1a2227);--sea:light-dark(#17608a,#103f5c);--cell:light-dark(#2373a2,#17577d);--hit:#e0262b;--soft:light-dark(#5a6870,#9aa8b0);--card:light-dark(#fff,#1a2328);--radar:#3ce08a;--shield:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--case);color:#fff;padding:18px 16px 16px;border-bottom:6px solid var(--case2)}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+h1{font:400 clamp(34px,7vw,52px)/1.05 'Saira Stencil One',Saira,sans-serif;margin:0;letter-spacing:.02em}
+#status{margin:6px 0 0;font-size:18px;font-weight:600;min-height:1.5em}
+#status b{color:#ff8487}
+.hright{display:flex;align-items:center;gap:16px}
+#code{font-size:15px;opacity:.9;text-align:right}#code b{font:400 26px 'Saira Stencil One',sans-serif;letter-spacing:.08em;display:block}
+#cog{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+#cog:hover{background:rgba(255,255,255,.12)}#cog svg{width:28px;height:28px}
+#cog:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{padding:20px 16px}
+.game{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+section h2{font:600 20px/1.2 Saira,sans-serif;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+section h2 small{font-size:15px;color:var(--soft);font-weight:400}
+.board{display:grid;gap:2px;background:var(--sea);padding:6px;border-radius:12px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.25),0 6px 0 var(--case2);user-select:none;touch-action:manipulation}
+.board.big{gap:1px;padding:4px}
+.board>*{aspect-ratio:1}
+.lab{display:grid;place-items:center;color:rgba(255,255,255,.75);font-size:clamp(8px,2.2vw,14px);font-weight:600}
+.board.big .lab{font-size:clamp(7px,1.4vw,11px)}
+.board button{border:0;padding:0;background:var(--cell);border-radius:3px;position:relative;font:inherit;color:inherit;cursor:default}
+.board button:focus-visible{outline:3px solid #fff;outline-offset:-1px;z-index:1}
+.armed .foe button{cursor:crosshair}
+.armed .foe button:hover{background:#3b8fc0}
+.placing .mine button{cursor:pointer}
+.ship{background:linear-gradient(135deg,#c3ccd1,#7d8a92)!important}
+.ship.boat{border-radius:50%!important}
+.sunk.ship{background:linear-gradient(135deg,#6d777d,#3e474c)!important}
+.h0{border-radius:45% 3px 3px 45%!important}.h1{border-radius:3px 45% 45% 3px!important}
+.v0{border-radius:45% 45% 3px 3px!important}.v1{border-radius:3px 3px 45% 45%!important}
+.pv{background:rgba(255,255,255,.55)!important}.bad{background:rgba(224,38,43,.6)!important}
+.aim{box-shadow:inset 0 0 0 2px #ffe14d}
+.shd{box-shadow:inset 0 0 0 3px var(--shield)}
+.shdx{box-shadow:inset 0 0 0 3px var(--shield);background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(255,210,63,.35) 4px 7px)!important}
+.hit::after,.miss::after,.wait::after{content:'';position:absolute;inset:27%;border-radius:50%}
+.hit::after{background:radial-gradient(circle at 35% 35%,#ff9a9c,var(--hit) 55%,#7d0c0f)}
+.miss::after{background:radial-gradient(circle at 35% 35%,#fff,#e9eef0 55%,#9aa6ad)}
+.wait::after{border:2px dashed #fff;animation:spin 2s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.board button[data-r]::before{content:attr(data-r);position:absolute;inset:4%;display:grid;place-items:center;font-weight:700;color:var(--radar);font-size:clamp(9px,2.2vw,17px);z-index:1;text-shadow:0 0 4px #000;border:2px solid var(--radar);border-radius:50%}
+.board button.dec[data-r]::before{border-style:dashed}
+.last{outline:2px solid #fff;outline-offset:-2px}
+.dim .board{opacity:.5}
+.fleet{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 0;padding:0;list-style:none;font-size:15px}
+.fleet li{display:flex;align-items:center;gap:6px}
+.fleet i{display:inline-flex;gap:2px}.fleet i span{width:10px;height:10px;border-radius:2px;background:#8b989f}
+.fleet i.boats span{border-radius:50%}
+.fleet i.sh span{background:transparent;border:2px solid var(--shield)}
+.fleet i span.x{background:var(--hit)}
+.fleet .gone{text-decoration:line-through;color:var(--soft)}
+.fleet .now{font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.btn{font:600 16px Saira,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--case);background:transparent;color:var(--ink);cursor:pointer}
+.btn.go{background:var(--hit);border-color:var(--hit);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+.tabs,.weap{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tabs button,.weap button{font:600 15px Saira,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--case);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true],.weap button[aria-pressed=true]{background:var(--case);color:#fff}
+.tabs button.out{text-decoration:line-through;opacity:.5}
+.weap button:disabled{opacity:.35;cursor:not-allowed}
+.weap small{font-weight:400;opacity:.85;margin-left:4px}
+.weap .free{border-style:dashed}
+.below{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;align-items:start;margin-top:28px}
+#log,#intel{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;font-size:15px;border-top:3px solid var(--case)}
+#log li,#intel li{padding:6px 2px;border-bottom:1px solid color-mix(in srgb,var(--soft) 35%,transparent)}
+#log li.h{color:var(--hit);font-weight:600}
+#log li.s{background:color-mix(in srgb,var(--hit) 14%,transparent);font-weight:700}
+#log li.g{background:color-mix(in srgb,var(--shield) 22%,transparent)}
+#log li.q{color:var(--soft)}
+#roster{list-style:none;margin:0;padding:0;border-top:3px solid var(--case)}
+#roster li{display:flex;justify-content:space-between;gap:8px;padding:6px 2px;border-bottom:1px solid color-mix(in srgb,var(--soft) 35%,transparent)}
+#roster li.cur{font-weight:700}#roster li.out{color:var(--soft);text-decoration:line-through}
+h3{font:600 18px Saira,sans-serif;margin:0 0 8px}
+.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.mode{background:var(--card);border-radius:14px;padding:22px;border-top:8px solid var(--case);box-shadow:0 4px 0 color-mix(in srgb,var(--case) 30%,transparent)}
+.mode h2{font:400 32px/1.05 'Saira Stencil One',sans-serif;margin:0 0 6px}
+.mode p{margin:0 0 14px;color:var(--soft)}
+label{display:block;font-weight:600;font-size:15px;margin:10px 0 4px}
+input,select{font:16px Saira,sans-serif;width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:2px solid color-mix(in srgb,var(--soft) 50%,transparent);background:var(--bg);color:var(--ink)}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--hit);flex:none;margin:2px 0 0}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:12px 0 0}
+.check span small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+#joinCode{text-transform:uppercase;letter-spacing:.15em;font-weight:700}
+.row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.row>div{flex:1 1 130px}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 8px}
+.err{color:var(--hit);font-weight:600;min-height:1.5em;margin:8px 0 0}
+.note{font-size:14px;color:var(--soft);margin-top:12px}
+.hero{max-width:1240px;margin:0 auto 22px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.hero svg{width:min(100%,520px);height:auto}
+.hero p{font-size:18px;margin:0}
+.hero .sum{font-size:15px;color:var(--soft);margin-top:6px}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;min-height:24px}
+.cover{position:fixed;inset:0;display:none;place-items:center;background:var(--case);color:#fff;padding:16px;z-index:5;text-align:center}
+.cover.on{display:grid}
+.cover h2{font:400 clamp(36px,8vw,56px)/1.05 'Saira Stencil One',sans-serif;margin:0 0 10px}
+.cover p{margin:0 auto 20px;font-size:18px;max-width:560px;white-space:pre-line}
+.cover .btn{border-color:#fff;color:#fff;font-size:18px;min-height:52px;padding:0 28px}
+.cover .btn.go{border-color:var(--hit)}
+#setD{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,16,20,.6);padding:16px;z-index:6}
+#setD.on{display:grid}
+#setD>div{background:var(--card);border-radius:14px;padding:22px;max-width:520px;width:100%;max-height:90vh;overflow:auto;border-top:8px solid var(--case)}
+#setD h2{font:400 32px/1.05 'Saira Stencil One',sans-serif;margin:0 0 4px}
+#setD h3{margin:22px 0 2px;padding-top:12px;border-top:2px solid color-mix(in srgb,var(--soft) 30%,transparent)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:0 8px}
+.hint{font-size:14px;color:var(--soft);margin:4px 0 0}
+footer{padding:0 16px 28px;color:var(--soft);font-size:14px}
+footer p{margin:0 0 6px}
+[hidden]{display:none!important}
+@media(max-width:900px){.playing #foe{order:-1}}
+@media(prefers-reduced-motion:reduce){.wait::after{animation:none}}
+header{padding:calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 16px calc(16px + env(safe-area-inset-left))}
+main{padding:20px calc(16px + env(safe-area-inset-right)) 20px calc(16px + env(safe-area-inset-left))}
+footer{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+button,.board{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none}
+#net{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#15212a;color:#fff;padding:10px 18px;border-radius:22px;font-weight:600;font-size:15px;z-index:7;white-space:nowrap}
+#install{background:var(--card);border-radius:12px;padding:12px 16px;margin:0 0 20px;font-size:15px}
+</style></head><body>
+<header><div class="wrap"><div><h1>Battleships</h1><p id="status" aria-live="polite">Choose how to play.</p></div>
+<div class="hright"><div id="code" hidden>Game code<b id="codeV"></b></div>
+<button id="cog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.47.47 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button></div></div></header>
+<main>
+  <div id="homeV">
+    <div class="hero">
+      <svg viewBox="0 0 520 120" role="img" aria-label="A grey battleship on blue water"><rect width="520" height="120" rx="12" fill="#17608a"/><path d="M40 78h420l-30 22H78z" fill="#8b989f"/><path d="M120 78v-14h70v-12h60v-16h26v16h50v12h60v14z" fill="#b6c0c6"/><rect x="262" y="20" width="6" height="16" fill="#b6c0c6"/><path d="M196 58h-46M316 58h46" stroke="#5d6b73" stroke-width="5"/><g fill="#fff" opacity=".5"><rect x="20" y="104" width="60" height="3" rx="1.5"/><rect x="200" y="108" width="90" height="3" rx="1.5"/><rect x="400" y="104" width="70" height="3" rx="1.5"/></g><circle cx="470" cy="40" r="9" fill="#e0262b"/><circle cx="440" cy="40" r="9" fill="#f4f6f7"/></svg>
+      <div style="flex:1 1 260px"><p>Hide your fleet, then fire shots, torpedoes and bombs, sweep with radar, spy on rivals and plunder their weapons. The last fleet afloat wins.</p><p class="sum"><span id="sum"></span> <button class="linkbtn" id="sumEdit">Change settings</button></p></div>
+    </div>
+    <p id="install" hidden><b>Keep it on your Home Screen:</b> tap Share, then Add to Home Screen.</p>
+    <div class="home">
+      <div class="mode"><h2>Pass and play</h2><p>Everyone shares this device and hands it over between turns.</p>
+        <label for="np">Players</label><select id="np"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+        <div class="names" id="names">
+          <div><label for="n1">Player 1</label><input id="n1" maxlength="16" placeholder="Player 1" autocomplete="off"></div>
+          <div><label for="n2">Player 2</label><input id="n2" maxlength="16" placeholder="Player 2" autocomplete="off"></div>
+          <div><label for="n3">Player 3</label><input id="n3" maxlength="16" placeholder="Player 3" autocomplete="off"></div>
+          <div><label for="n4">Player 4</label><input id="n4" maxlength="16" placeholder="Player 4" autocomplete="off"></div>
+          <div><label for="n5">Player 5</label><input id="n5" maxlength="16" placeholder="Player 5" autocomplete="off"></div>
+          <div><label for="n6">Player 6</label><input id="n6" maxlength="16" placeholder="Player 6" autocomplete="off"></div>
+        </div>
+        <div class="tools"><button class="btn go" id="localGo">Start game</button><button class="btn" id="localRes" hidden>Resume saved game</button></div></div>
+      <div class="mode"><h2>Play online</h2><p>Each player uses their own device. One creates a game and shares the code. Up to 6 can join.</p>
+        <label for="myName">Your name</label><input id="myName" maxlength="16" placeholder="Captain" autocomplete="off">
+        <div class="tools"><button class="btn go" id="create">Create game</button><button class="btn" id="rejoin" hidden></button></div>
+        <div class="row" style="margin-top:6px"><div><label for="joinCode">Or join with a code</label><input id="joinCode" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"></div><button class="btn" id="join">Join game</button></div>
+        <p class="err" id="onErr" aria-live="polite"></p>
+        <p class="note">Create a game, then share the invite link or the code with your friends. The game uses the settings of whoever creates it.</p></div>
+    </div>
+  </div>
+
+  <div id="gameV" hidden>
+    <div class="game" id="gameG">
+      <section id="me"><h2><span id="meT">Your fleet</span> <small id="meSub"></small></h2><div class="board mine" id="bMe"></div><ul class="fleet" id="fMe"></ul>
+        <div class="tools" id="setupTools">
+          <button class="btn" id="rot">Rotate (R)</button><button class="btn" id="rnd">Random</button><button class="btn" id="undo">Undo</button><button class="btn go" id="ready">Ready</button>
+        </div>
+      </section>
+      <section id="foe"><h2><span id="foeT">Enemy waters</span> <small id="foeSub"></small></h2>
+        <div class="tabs" id="tabs" role="group" aria-label="Choose a target"></div>
+        <div class="weap" id="weap" role="group" aria-label="Choose a weapon"></div>
+        <div class="board foe" id="bFoe"></div><ul class="fleet" id="fFoe"></ul>
+        <div class="tools"><button class="btn go" id="endTurn" hidden>End turn</button><button class="btn go" id="startOnline" hidden>Start battle</button><button class="btn" id="invite" hidden>Share invite</button></div>
+      </section>
+    </div>
+    <div class="below">
+      <div><h3>Battle log</h3><ul id="log"></ul></div>
+      <div><h3>Captains</h3><ul id="roster"></ul>
+        <div id="intelBox" hidden><h3 style="margin-top:18px">Your intel</h3><ul id="intel"></ul></div>
+        <p id="info" class="hint"></p><div class="tools"><button class="btn" id="quit">Leave game</button></div></div>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap">
+<p><b>Weapons.</b> Shot: uncovers one square. Torpedo: uncovers one square, and on a hit uncovers every ship square joined to it. Bomb: uncovers the square and the 8 around it. Radar: shows how many of those 9 squares hold a ship, without uncovering them. Wide radar: the same over 5×5.</p>
+<p><b>Ships.</b> Aircraft Carrier 5, Battleship 4, Destroyer 3, Submarine 3, Cruiser 2, and a Fleet of 4 one-square boats set in a zigzag. Ships go across or down and may touch. With 3 or more players, pick a target each turn. A captain whose ships are all sunk is out.</p>
+<p><b>Optional rules</b> (switch each on or off with the cog): Shields hidden on your board block a shot or torpedo, or shrink a bomb to one square. Sinking a ship can plunder a random weapon from its owner and earn you a bonus weapon. Three misses in a row earns a Wide radar. Landing a hit decodes that captain's last radar scan. With 3 or more players, rivals' hits can be shared, hidden, or hidden with Spy Intel to peek at a 3×3 patch (a free action that doesn't use your turn).</p></div></footer>
+
+<div id="setD" role="dialog" aria-modal="true" aria-labelledby="setT"><div>
+  <h2 id="setT">Settings</h2><p class="hint">Used for new games you start or create.</p>
+  <h3>Board</h3>
+  <label for="size">Board size</label>
+  <select id="size"><option value="10">10 × 10 (classic)</option><option value="12">12 × 12</option><option value="15">15 × 15</option><option value="20">20 × 20</option></select>
+  <label class="check"><input type="checkbox" id="scale"><span>Add ships to match a bigger board<small id="scaleHint"></small></span></label>
+  <h3>Weapons per player</h3>
+  <div class="grid3">
+    <div><label for="wT">Torpedoes</label><input id="wT" type="number" min="0" max="20" inputmode="numeric"></div>
+    <div><label for="wB">Bombs</label><input id="wB" type="number" min="0" max="20" inputmode="numeric"></div>
+    <div><label for="wR">Radar scans</label><input id="wR" type="number" min="0" max="20" inputmode="numeric"></div>
+    <div><label for="wS">Shields</label><input id="wS" type="number" min="0" max="5" inputmode="numeric"></div>
+  </div>
+  <p class="hint">Normal shots are unlimited. Shields go on your own board after your ships. Set 0 for none.</p>
+  <h3>Extra rules</h3>
+  <label class="check"><input type="checkbox" id="oPlunder"><span>Plunder<small>Sink a ship to steal a random weapon from its owner, if they have one left.</small></span></label>
+  <label class="check"><input type="checkbox" id="oBonus"><span>Bonus weapons<small>Sink a ship to earn a free torpedo or bomb.</small></span></label>
+  <label class="check"><input type="checkbox" id="oBoost"><span>Losers' boost<small>Three misses in a row earns a one-off Wide radar (5×5).</small></span></label>
+  <label class="check"><input type="checkbox" id="oDecode"><span>Radar decoding<small>Land a hit on a captain to see their last radar scan.</small></span></label>
+  <h3>Rivals' hits (3+ players)</h3>
+  <label for="oVis">What you see of other captains' strikes</label>
+  <select id="oVis"><option value="shared">Shared: everyone sees every hit</option><option value="hidden">Hidden: you only see your own strikes</option><option value="spy">Spy Intel: hidden, but you can peek</option></select>
+  <div id="spyOpts">
+    <div class="grid3"><div><label for="oSpy">Spy Intel at start</label><input id="oSpy" type="number" min="0" max="10" inputmode="numeric"></div>
+    <div><label for="oHoard">Stop hoarding</label><select id="oHoard"><option value="none">No limit</option><option value="decay">Recent hits only</option><option value="expire">Use it or lose it</option><option value="shrink">Shrinks over time</option></select></div></div>
+    <label class="check"><input type="checkbox" id="oSpyEarn"><span>Sinking a ship earns another Spy Intel</span></label>
+    <p class="hint" id="hoardHint"></p>
+  </div>
+  <div class="tools"><button class="btn go" id="setOk">Done</button><button class="btn" id="setReset">Reset to defaults</button></div>
+</div></div>
+
+<div id="net" role="status" hidden>Connection lost. Retrying…</div>
+<div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="covT"><div><h2 id="covT"></h2><p id="covP"></p><div class="tools" style="justify-content:center"><button class="btn go" id="covB"></button><button class="btn" id="covB2" hidden>Main menu</button></div></div></div>
+<script>
+{
+const ROWS='ABCDEFGHIJKLMNOPQRST';
+const BASE=[['Aircraft Carrier',5,'line'],['Battleship',4,'line'],['Destroyer',3,'line'],['Submarine',3,'line'],['Cruiser',2,'line'],['Fleet',4,'fleet']];
+const DEF={size:10,scale:false,torpedo:2,bomb:2,radar:3,shields:1,plunder:true,bonus:true,boost:true,decode:true,vis:'spy',spy:1,spyEarn:true,hoard:'decay'};
+const WEAP=[['shot','Shot'],['torpedo','Torpedo'],['bomb','Bomb'],['radar','Radar'],['wide','Wide radar'],['spy','Spy Intel']];
+const NAMES={torpedo:'torpedo',bomb:'bomb',radar:'radar scan',wide:'Wide radar'};
+const HOARD={none:'Spy Intel never runs out of power.',decay:'Spy Intel only shows hits from the last 3 rounds, so it is worth more early.',expire:'Each Spy Intel expires 8 of your turns after you get it.',shrink:'Spy Intel shows 3×3 for your first 10 turns, then a plus shape, then 1 square after 20 turns.'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+const clamp=(v,a,b,d)=>{v=parseInt(v,10);return isNaN(v)?d:Math.max(a,Math.min(b,v))};
+const rnd=(a,b)=>{let h=(a*2654435761^b*40503)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return h>>>0};
+
+/* ---------- rules ---------- */
+function shipList(cfg){
+  const N=cfg.size,list=BASE.map(([name,len,kind])=>({name,len,kind}));
+  if(cfg.scale&&N>10){const goal=Math.round(21*N*N/100),cnt={};let tot=21,k=0;
+    while(tot<goal){const[n,len,kind]=BASE[k%BASE.length];cnt[n]=(cnt[n]||1)+1;list.push({name:n+' '+cnt[n],len,kind});tot+=len;k++}}
+  return list;
+}
+const placeList=cfg=>[...shipList(cfg),...Array.from({length:cfg.shields||0},(_,k)=>({name:'Shield '+(k+1),len:1,kind:'shield'}))];
+const FLEETV=[[0,0],[2,1],[4,0],[6,1]],FLEETH=[[0,0],[1,2],[0,4],[1,6]];
+function shape(def,i,h,N){
+  if(i<0)return null;const r=i/N|0,c=i%N;
+  const off=def.kind==='fleet'?(h?FLEETH:FLEETV):def.kind==='shield'?[[0,0]]:Array.from({length:def.len},(_,k)=>h?[0,k]:[k,0]);
+  const out=[];for(const[dr,dc]of off){if(r+dr>=N||c+dc>=N)return null;out.push((r+dr)*N+c+dc)}return out;
+}
+const shipsOf=pieces=>pieces.filter(s=>s.kind!=='shield');
+const shieldsOf=pieces=>pieces.filter(s=>s.kind==='shield').map(s=>s.cells[0]);
+const at=(ships,i)=>ships.find(s=>s.cells.includes(i));
+const fits=(pieces,cs,kind)=>!!cs&&cs.every(i=>!pieces.some(s=>(kind==='shield')===(s.kind==='shield')&&s.cells.includes(i)));
+function randomFleet(cfg){const N=cfg.size,p=[];for(const d of placeList(cfg)){let cs,t=0;do cs=shape(d,Math.random()*N*N|0,Math.random()<.5,N);while(!fits(p,cs,d.kind)&&++t<5000);p.push({name:d.name,kind:d.kind,cells:cs})}return p}
+function area(i,N,rad){const r=i/N|0,c=i%N,o=[];for(let a=-rad;a<=rad;a++)for(let b=-rad;b<=rad;b++){const R=r+a,C=c+b;if(R>=0&&R<N&&C>=0&&C<N)o.push(R*N+C)}return o}
+const nine=(i,N)=>area(i,N,1);
+function orth(i,N){const r=i/N|0,c=i%N,o=[];if(r)o.push(i-N);if(r<N-1)o.push(i+N);if(c)o.push(i-1);if(c<N-1)o.push(i+1);return o}
+function spyPatch(i,N,hoard,turn){if(hoard==='shrink'){if(turn>=20)return[i];if(turn>=10)return[i,...orth(i,N)]}return nine(i,N)}
+// the defender works out what an attack reveals
+function resolve(pieces,N,marks,type,i,usedShields){
+  const ships=shipsOf(pieces),used=new Set(usedShields||[]),sh=new Set(shieldsOf(pieces).filter(j=>!used.has(j)));
+  const isShip=j=>!!at(ships,j),out={cells:{}};
+  if(type==='radar'||type==='wide')out.radar=area(i,N,type==='wide'?2:1).filter(isShip).length;
+  else if(type==='bomb'){let ar=nine(i,N);const s=ar.find(j=>sh.has(j));if(s!=null){out.shield=s;ar=[i]}ar.forEach(j=>out.cells[j]=isShip(j)?2:1)}
+  else if(sh.has(i))out.shield=i;
+  else{out.cells[i]=isShip(i)?2:1;
+    if(type==='torpedo'&&isShip(i)){const st=[i],seen=new Set(st);while(st.length){const j=st.pop();out.cells[j]=2;for(const k of orth(j,N))if(!seen.has(k)&&isShip(k)){seen.add(k);st.push(k)}}}}
+  const all={...marks,...out.cells},done=s=>s.cells.every(j=>all[j]===2),was=s=>s.cells.every(j=>marks[j]===2);
+  out.sunk=ships.filter(s=>done(s)&&!was(s)).map(s=>({name:s.name,kind:s.kind,cells:s.cells}));
+  out.boats=ships.filter(s=>s.kind==='fleet').reduce((n,s)=>n+s.cells.filter(j=>out.cells[j]===2&&marks[j]!==2).length,0);
+  out.hits=Object.values(out.cells).filter(v=>v===2).length;
+  out.lost=ships.every(done);
+  return out;
+}
+const cellName=(i,N)=>ROWS[i/N|0]+(i%N+1);
+// replay every action: public boards, each captain's view and intel, weapons held, knock-outs and whose turn it is
+function replay(names,actions,cfg){
+  const P=names.length,N=cfg.size,vis=cfg.vis||'shared',hoard=cfg.hoard||'none';
+  const boards=names.map(()=>({marks:{},radar:{},sunk:[],shields:[],by:{}}));
+  const inv=names.map(()=>({torpedo:cfg.torpedo,bomb:cfg.bomb,radar:cfg.radar,wide:0,spy:vis==='spy'?Array(cfg.spy||0).fill(0):[]}));
+  const know=names.map(()=>({cells:names.map(()=>({})),radar:names.map(()=>({})),dec:names.map(()=>({})),intel:[]}));
+  const turns=names.map(()=>0),miss=names.map(()=>0),lastRadar=names.map(()=>null);
+  const out=new Set(),log=[];let cur=0,pending=null,idx=0;
+  const next=p=>{for(let k=1;k<=P;k++){const q=(p+k)%P;if(!out.has(q))return q}return p};
+  const live=p=>inv[p].spy.filter(e=>hoard!=='expire'||turns[p]-e<8);
+  const add=(t,c,by,target,o={})=>log.push({t,c,by,target,...o});
+  for(const a of actions){
+    const p=a.by,tg=a.target,who=names[p],tn=names[tg],where=cellName(a.at,N);idx++;
+    if(a.type==='spy'){
+      const sp=live(p);if(!sp.length)continue;const e=sp[0];inv[p].spy.splice(inv[p].spy.indexOf(e),1);
+      const cut=hoard==='decay'?idx-3*P:-1;let seen=0;
+      for(const j of spyPatch(a.at,N,hoard,turns[p])){const m=boards[tg].marks[j];if(m&&boards[tg].by[j].i>=cut){know[p].cells[tg][j]=m;if(m===2)seen++}}
+      add(`${who} used Spy Intel on ${tn}'s ${where}: ${seen} hit${seen===1?'':'s'} seen.`,'q',p,tg,{priv:true});continue}
+    if(a.type!=='shot'&&inv[p][a.type]>0)inv[p][a.type]--;
+    const wn={shot:'fires at',torpedo:'torpedoes',bomb:'bombs',radar:'sweeps radar over',wide:'sweeps Wide radar over'}[a.type];
+    if(!a.res){pending=a;cur=p;add(`${who} ${wn} ${tn}'s ${where}…`,'',p,tg,{short:`${who} is attacking ${tn}…`});break}
+    const b=boards[tg],r=a.res;
+    for(const j in r.cells){b.marks[j]=r.cells[j];b.by[j]={p,i:idx}}Object.assign(know[p].cells[tg],r.cells);
+    if(r.radar!=null){b.radar[a.at]=r.radar;know[p].radar[tg][a.at]=r.radar;lastRadar[p]={target:tg,at:a.at,n:r.radar,wide:a.type==='wide'}}
+    if(r.shield!=null)b.shields.push(r.shield);
+    b.sunk.push(...(r.sunk||[]));
+    let t=`${who} ${wn} ${tn}'s ${where}: `,c='';
+    if(a.type==='radar'||a.type==='wide')t+=`${r.radar} ship square${r.radar===1?'':'s'} nearby.`;
+    else{if(r.shield!=null){t+=a.type==='bomb'?'a Shield shrank the blast to one square, ':'blocked by a Shield!';c='g'}
+      if(a.type==='bomb'||r.shield==null){if(r.hits){t+=r.hits>1?`${r.hits} hits!`:'hit!';c='h'}else t+=a.type==='bomb'&&r.shield==null?'all misses.':'miss.'}}
+    if(r.boats)t+=` ${r.boats} Fleet boat${r.boats>1?'s':''} sunk.`;
+    const big=(r.sunk||[]).filter(s=>s.kind!=='fleet').map(s=>s.name);if(big.length){t+=` Sank the ${big.join(' and the ')}!`;c='s'}
+    if((r.sunk||[]).some(s=>s.kind==='fleet')){t+=' A whole Fleet is gone!';c='s'}
+    const shortT=(r.sunk||[]).length?`${who} attacked ${tn} and sank the ${(r.sunk||[]).map(s=>s.name).join(' and the ')}!`:r.shield!=null?`${who} attacked ${tn} and hit a Shield.`:`${who} attacked ${tn}.`;
+    add(t,c,p,tg,{short:shortT});
+    // radar decoding
+    if(cfg.decode&&r.hits&&lastRadar[tg]){const L=lastRadar[tg];know[p].dec[L.target][L.at]=L.n;
+      know[p].intel.push(`Decoded ${tn}'s last radar: ${L.wide?'Wide radar':'radar'} over ${names[L.target]}'s ${cellName(L.at,N)} read ${L.n}.`);
+      add(`${who} decoded ${tn}'s last radar scan.`,'q',p,tg,{pub:true})}
+    // losers' boost
+    if(a.type!=='radar'&&a.type!=='wide'){if(r.hits)miss[p]=0;else if(++miss[p]>=3&&cfg.boost){miss[p]=0;inv[p].wide++;add(`${who} missed three times in a row and earned a Wide radar.`,'g',p,tg,{pub:true})}}
+    // rewards for sinking
+    (r.sunk||[]).forEach((s,k)=>{
+      if(cfg.plunder){const ks=['torpedo','bomb','radar','wide'].filter(x=>inv[tg][x]>0);if(ks.length){const x=ks[rnd(idx,k+1)%ks.length];inv[tg][x]--;inv[p][x]++;add(`${who} plundered a ${NAMES[x]} from ${tn}!`,'g',p,tg,{pub:true})}}
+      if(cfg.bonus){const x=['torpedo','bomb'][rnd(idx,k+7)%2];inv[p][x]++;add(`${who} earned a bonus ${NAMES[x]}.`,'g',p,tg,{pub:true})}
+      if(vis==='spy'&&cfg.spyEarn){inv[p].spy.push(turns[p]);add(`${who} earned a Spy Intel.`,'g',p,tg,{pub:true})}});
+    turns[p]++;
+    if(r.lost){out.add(tg);add(`${tn} has been knocked out!`,'s',p,tg,{pub:true})}
+    cur=next(p);
+  }
+  const alive=names.map((_,p)=>p).filter(p=>!out.has(p));
+  const left=p=>({shot:Infinity,torpedo:inv[p].torpedo,bomb:inv[p].bomb,radar:inv[p].radar,wide:inv[p].wide,spy:live(p).length});
+  return {boards,know,turns,left,out,cur,pending,log:log.reverse(),winner:!pending&&alive.length===1&&actions.length?alive[0]:null};
+}
+// what captain v can see of target t's waters
+function view(g,v,t){
+  const b=g.boards[t];
+  if(v===t||(g.cfg.vis||'shared')==='shared'||g.phase==='over'||v<0)return {marks:b.marks,radar:b.radar,dec:{}};
+  return {marks:g.know[v].cells[t],radar:g.know[v].radar[t],dec:g.know[v].dec[t]};
+}
+const logFor=(g,v)=>g.log.flatMap(e=>{const open=g.phase==='over'||e.by===v;
+  if(e.priv)return open?[e]:[];
+  if(open||(g.cfg.vis||'shared')==='shared'||e.target===v||e.pub)return[e];
+  return e.short?[{...e,t:e.short,c:/sank/.test(e.short)?'s':'q'}]:[]});
+
+/* ---------- settings ---------- */
+let CFG={...DEF};try{CFG={...DEF,...JSON.parse(ls('bs-cfg')||'{}')}}catch(e){}
+function cfgSummary(c){const n=shipList(c),ex=[c.plunder&&'plunder',c.bonus&&'bonus weapons',c.boost&&"losers' boost",c.decode&&'radar decoding'].filter(Boolean);
+  return `${c.size}×${c.size} board, ${n.length} ships. Each player: ${c.torpedo} torpedoes, ${c.bomb} bombs, ${c.radar} radar scans, ${c.shields||0} shield${c.shields===1?'':'s'}. Extras: ${ex.length?ex.join(', '):'none'}. Rivals' hits: ${{shared:'shared',hidden:'hidden',spy:'Spy Intel'}[c.vis||'shared']}.`}
+const CHK={scale:'scale',oPlunder:'plunder',oBonus:'bonus',oBoost:'boost',oDecode:'decode',oSpyEarn:'spyEarn'};
+function showCfg(){$('size').value=CFG.size;$('wT').value=CFG.torpedo;$('wB').value=CFG.bomb;$('wR').value=CFG.radar;$('wS').value=CFG.shields;$('oVis').value=CFG.vis;$('oSpy').value=CFG.spy;$('oHoard').value=CFG.hoard;
+  for(const id in CHK)$(id).checked=!!CFG[CHK[id]];
+  $('sum').textContent=cfgSummary(CFG);$('spyOpts').hidden=CFG.vis!=='spy';$('hoardHint').textContent=HOARD[CFG.hoard];
+  $('scaleHint').textContent=CFG.size>10?(CFG.scale?`Longer, but no harder: ${shipList(CFG).length} ships in all.`:'Same ships on a bigger sea: harder and longer.'):'Only applies to boards bigger than 10 × 10.'}
+function readCfg(){CFG={size:clamp($('size').value,10,20,10),torpedo:clamp($('wT').value,0,20,DEF.torpedo),bomb:clamp($('wB').value,0,20,DEF.bomb),radar:clamp($('wR').value,0,20,DEF.radar),shields:clamp($('wS').value,0,5,DEF.shields),
+  vis:['shared','hidden','spy'].includes($('oVis').value)?$('oVis').value:'shared',spy:clamp($('oSpy').value,0,10,DEF.spy),hoard:$('oHoard').value in HOARD?$('oHoard').value:'none'};
+  for(const id in CHK)CFG[CHK[id]]=$(id).checked;ls('bs-cfg',JSON.stringify(CFG));showCfg()}
+['size','wT','wB','wR','wS','oVis','oSpy','oHoard',...Object.keys(CHK)].forEach(id=>$(id).addEventListener('change',readCfg));
+const openSet=()=>{showCfg();$('setD').classList.add('on');$('size').focus()};
+$('cog').onclick=openSet;$('sumEdit').onclick=openSet;
+const closeSet=()=>{readCfg();$('setD').classList.remove('on');$('cog').focus()};
+$('setOk').onclick=closeSet;$('setReset').onclick=()=>{CFG={...DEF};ls('bs-cfg',JSON.stringify(CFG));showCfg()};
+$('setD').addEventListener('click',e=>{if(e.target.id==='setD')closeSet()});
+
+/* ---------- state ---------- */
+let S={mode:'home'},hov=-1,aim=-1;
+// local: {mode,cfg,names,ships:[[pieces]...],actions:[],phase,p,cover,fired,horiz,target,weapon,seen,lastMsg}
+// online: {mode,code,seat,name,ships (pieces),horiz,ready,target,weapon,seen}
+let MINE=null,O={s:[],fleetLoaded:false};
+
+function game(){
+  if(S.mode==='local'){
+    const g=replay(S.names,S.actions,S.cfg),last=[...S.actions].reverse().find(a=>a.type!=='spy');
+    const meIdx=S.phase==='setup'?S.p:S.fired&&last?last.by:g.cur;
+    return {...g,cfg:S.cfg,names:S.names,actions:S.actions,phase:S.phase==='setup'?'setup':g.winner!=null?'over':'play',me:meIdx,pieces:S.ships[meIdx]};
+  }
+  const s0=O.s[0];if(!s0)return null;
+  const cfg=s0.cfg,seats=s0.started?s0.players:O.s.map((d,i)=>d?i:-1).filter(i=>i>=0);
+  const names=seats.map(s=>(O.s[s]&&O.s[s].name)||'Captain'),meIdx=seats.indexOf(S.seat);
+  const acts=[];seats.forEach((s,p)=>((O.s[s]||{}).actions||[]).forEach((a,k)=>{if(a.target>=seats.length)return;const def=O.s[seats[a.target]];acts.push({...a,by:p,k,res:a.type==='spy'?{}:((def&&def.results)||{})[p+'_'+k]||null})}));
+  acts.sort((x,y)=>x.t-y.t);
+  const g=replay(names,acts,cfg);
+  const phase=!S.ready?'setup':!s0.started?'lobby':g.winner!=null?'over':'play';
+  return {...g,cfg,names,seats,actions:acts,phase,me:meIdx,pieces:S.ships,lobbyReady:s0.started?null:seats.map(s=>!!(O.s[s]&&O.s[s].ready))};
+}
+function canAct(g){
+  if(g.phase!=='play'||g.pending||g.me<0)return false;
+  if(S.mode==='local')return !S.cover&&!S.fired;
+  return g.cur===g.me&&!g.out.has(g.me);
+}
+function pickTarget(g){const P=g.names.length,m=Math.max(g.me,0);if(S.target!=null&&S.target!==g.me&&S.target<P&&!g.out.has(S.target))return S.target;
+  for(let k=1;k<P;k++){const q=(m+k)%P;if(!g.out.has(q))return q}return (m+1)%P}
+function aimCells(g,w,i){const N=g.cfg.size;return w==='bomb'||w==='radar'?nine(i,N):w==='wide'?area(i,N,2):w==='spy'?spyPatch(i,N,g.cfg.hoard,g.turns[g.me]):[i]}
+
+/* ---------- rendering ---------- */
+function boardHTML(N,o){
+  let h='<span></span>'+Array.from({length:N},(_,c)=>`<span class="lab">${c+1}</span>`).join('');
+  for(let r=0;r<N;r++){h+=`<span class="lab">${ROWS[r]}</span>`;for(let c=0;c<N;c++){
+    const i=r*N+c,s=at(o.ships,i),k=[];
+    if(s){k.push('ship');if(o.sunkNames.has(s.name))k.push('sunk');
+      if(s.kind==='fleet')k.push('boat');else{const hz=s.cells[1]-s.cells[0]===1,p=s.cells.indexOf(i);if(p===0)k.push(hz?'h0':'v0');if(p===s.cells.length-1)k.push(hz?'h1':'v1')}}
+    if(o.used&&o.used.has(i))k.push('shdx');else if(o.shields&&o.shields.has(i))k.push('shd');
+    const x=o.marks[i];if(x===2)k.push('hit');else if(x===1)k.push('miss');
+    if(o.wait&&o.wait.has(i))k.push('wait');
+    if(o.pv&&o.pv.includes(i))k.push(o.bad?'bad':'pv');
+    if(o.aim&&o.aim.includes(i))k.push('aim');
+    if(o.last&&o.last.has(i))k.push('last');
+    let rd=o.radar[i];const dec=rd==null&&o.dec&&o.dec[i]!=null;if(dec){rd=o.dec[i];k.push('dec')}
+    h+=`<button data-i="${i}" class="${k.join(' ')}"${rd!=null?` data-r="${rd}"`:''} aria-label="${cellName(i,N)}${x===2?', hit':x===1?', miss':s?', '+esc(s.name):''}${o.shields&&o.shields.has(i)?', shield':''}${rd!=null?(dec?', decoded radar ':', radar ')+rd:''}"></button>`}}
+  return h;
+}
+function lastCells(g,target,v){const a=g.actions.filter(a=>a.target===target&&a.type!=='spy'&&(a.by===v||target===v||(g.cfg.vis||'shared')==='shared')).pop();if(!a)return new Set();if(!a.res)return new Set([a.at]);return new Set(a.type==='radar'||a.type==='wide'||a.res.shield!=null&&a.type!=='bomb'?[a.at]:Object.keys(a.res.cells).map(Number))}
+const EMPTY={marks:{},radar:{},sunk:[],shields:[]};
+function render(){
+  const home=S.mode==='home';$('homeV').hidden=!home;$('gameV').hidden=home;$('cog').hidden=!home;
+  $('code').hidden=S.mode!=='online';if(S.mode==='online')$('codeV').textContent=S.code;
+  if(home){$('status').textContent='Choose how to play.';$('cover').classList.remove('on');showCfg();showSaved();return}
+  const g=game();if(!g){$('status').textContent='Connecting to the game…';return}
+  const N=g.cfg.size,defs=shipList(g.cfg),plist=placeList(g.cfg),act=canAct(g),gm=$('gameG'),fighting=g.phase==='play'||g.phase==='over';
+  const hidden=S.mode==='local'&&S.cover&&g.phase!=='over';
+  const placing=g.phase==='setup'&&!hidden;
+  const pieces=g.pieces||[],ships=shipsOf(pieces);
+  gm.className='game '+(placing?'placing':g.phase==='play'?'playing'+(act?' armed':''):'');
+  $('foe').classList.toggle('dim',!fighting);
+  const t=pickTarget(g);S.target=t;
+  const myB=g.boards[g.me]||EMPTY,tB=g.boards[t]||EMPTY,tV=view(g,g.me,t);
+  let pv=null,bad=false;
+  if(placing&&hov>=0&&pieces.length<plist.length){const d=plist[pieces.length],cs=shape(d,hov,S.horiz,N);pv=cs||[hov];bad=!fits(pieces,cs,d.kind)}
+  for(const b of['bMe','bFoe']){$(b).classList.toggle('big',N>12);$(b).style.gridTemplateColumns=`repeat(${N+1},minmax(0,1fr))`}
+  if(hidden){$('bMe').innerHTML=$('bFoe').innerHTML=''}else{
+    $('bMe').innerHTML=boardHTML(N,{ships,shields:new Set(shieldsOf(pieces)),used:new Set(myB.shields),sunkNames:new Set(myB.sunk.map(s=>s.name)),marks:myB.marks,radar:myB.radar,pv,bad,wait:g.pending&&g.pending.target===g.me?new Set([g.pending.at]):null,last:g.phase==='play'?lastCells(g,g.me,g.me):null});
+    const w=S.weapon||'shot',aimC=act&&aim>=0?aimCells(g,w,aim):null;
+    const showShips=g.phase==='over'&&S.mode==='local'?shipsOf(S.ships[t]):tB.sunk;
+    $('bFoe').innerHTML=fighting?boardHTML(N,{ships:showShips,used:new Set(tB.shields),sunkNames:new Set(tB.sunk.map(s=>s.name)),marks:tV.marks,radar:tV.radar,dec:tV.dec,aim:aimC,wait:g.pending&&g.pending.target===t&&g.pending.by===g.me?new Set([g.pending.at]):null,last:lastCells(g,t,g.me)}):boardHTML(N,{ships:[],sunkNames:new Set(),marks:{},radar:{}});
+  }
+  const pip=(len,hit,cls)=>`<i class="${cls||''}">${Array.from({length:len},(_,j)=>`<span class="${j<hit?'x':''}"></span>`).join('')}</i>`;
+  const usedMine=new Set(myB.shields),nSh=shieldsOf(pieces).length;
+  $('fMe').innerHTML=hidden?'':defs.map((d,k)=>{const s=ships.find(x=>x.name===d.name),hit=s?s.cells.filter(j=>myB.marks[j]===2).length:0,gone=s&&hit===d.len;
+    return `<li class="${gone?'gone':''} ${placing&&k===pieces.length?'now':''}">${pip(d.len,hit,d.kind==='fleet'?'boats':'')}${esc(d.name)}</li>`}).join('')+
+    (g.cfg.shields?`<li class="${placing&&pieces.length>=defs.length?'now':''}">${pip(g.cfg.shields,0,'sh')}Shields ${placing?`${nSh} of ${g.cfg.shields} placed`:`${g.cfg.shields-usedMine.size} left`}</li>`:'');
+  $('fFoe').innerHTML=fighting&&!hidden?defs.map(d=>{const gone=tB.sunk.some(s=>s.name===d.name);return `<li class="${gone?'gone':''}">${pip(d.len,gone?d.len:0,d.kind==='fleet'?'boats':'')}${esc(d.name)}</li>`}).join(''):'';
+  $('setupTools').hidden=!placing;$('ready').disabled=pieces.length<plist.length;$('undo').disabled=!pieces.length;
+  const afloat=p=>{const b=g.boards[p]||EMPTY;return defs.length-b.sunk.length};
+  $('meT').textContent=S.mode==='local'?`${g.names[g.me]}'s fleet`:'Your fleet';
+  $('meSub').textContent=placing?`${pieces.length} of ${plist.length} placed`:`${afloat(g.me)} of ${defs.length} afloat`;
+  $('foeT').textContent=fighting?`${g.names[t]}'s waters`:'Enemy waters';
+  $('foeSub').textContent=fighting?`${afloat(t)} of ${defs.length} afloat`:'Hidden';
+  const others=g.names.map((n,p)=>p).filter(p=>p!==g.me);
+  $('tabs').hidden=!fighting||others.length<2||hidden;
+  $('tabs').innerHTML=others.map(p=>`<button data-t="${p}" aria-pressed="${p===t}" class="${g.out.has(p)?'out':''}"${g.out.has(p)&&g.phase==='play'?' disabled':''}>${esc(g.names[p])}</button>`).join('');
+  const L=g.phase==='play'&&g.me>=0?g.left(g.me):null;if(L&&!(L[S.weapon]>0))S.weapon='shot';
+  $('weap').hidden=!L||hidden||g.out.has(g.me);
+  if(L)$('weap').innerHTML=WEAP.filter(([k])=>k!=='wide'||L.wide>0||g.cfg.boost).filter(([k])=>k!=='spy'||g.cfg.vis==='spy').map(([k,n])=>`<button data-w="${k}" class="${k==='spy'?'free':''}" aria-pressed="${(S.weapon||'shot')===k}"${L[k]>0?'':' disabled'}>${n}${k==='shot'?'':`<small>×${L[k]}</small>`}</button>`).join('');
+  const host=S.mode==='online'&&S.seat===0,lr=g.lobbyReady||[];
+  $('invite').hidden=!(S.mode==='online'&&O.s[0]&&!O.s[0].started);
+  $('startOnline').hidden=!(host&&g.phase==='lobby');$('startOnline').disabled=!(lr.length>=2&&lr.every(Boolean));
+  $('endTurn').hidden=!(S.mode==='local'&&S.fired&&g.phase==='play');
+  const st=$('status'),who=esc(g.names[g.me]),tg=esc(g.names[t]);
+  if(hidden)st.textContent='Pass the device.';
+  else if(placing){const n=pieces.length,d=plist[n];st.innerHTML=(S.mode==='local'?who+': ':'')+(n<plist.length?(d.kind==='shield'?`place <b>${esc(d.name)}</b> of ${g.cfg.shields} on any square of your board. It blocks one strike.`:`place your <b>${esc(d.name)}</b> (${d.kind==='fleet'?'4 boats in a zigzag':d.len+' squares'}, ${S.horiz?'across':'down'}). Tap your grid.`):'fleet ready. Press <b>Ready</b>.')}
+  else if(g.phase==='lobby'){const n=lr.length,r=lr.filter(Boolean).length;st.innerHTML=host?(n<2?`Share code <b>${esc(S.code)}</b> so others can join.`:r<n?`Waiting for captains to place their fleets (${r} of ${n} ready)…`:'Everyone is ready. Press <b>Start battle</b>.'):`Waiting for the host to start the battle (${r} of ${n} ready)…`}
+  else if(g.phase==='play'){const cn=esc(g.names[g.cur]),wsel=S.weapon==='spy'?`Tap ${tg}'s waters to <b>spy</b> (free, your turn continues).`:`<b>Fire</b> at ${tg}'s waters.`;
+    if(S.mode==='local')st.innerHTML=S.fired?`${esc(S.lastMsg||'')} Press <b>End turn</b>.`:`${who}, your turn. ${wsel}`;
+    else if(g.me<0)st.textContent='This game started without you.';
+    else if(g.pending)st.innerHTML=g.pending.by===g.me||g.pending.target===g.me?`Waiting for ${esc(g.names[g.pending.target])}'s device to report the result…`:`${esc(g.names[g.pending.by])} is attacking ${esc(g.names[g.pending.target])}…`;
+    else if(g.out.has(g.me))st.innerHTML=`Your fleet is sunk. ${cn} is taking aim…`;
+    else st.innerHTML=act?`Your turn. ${wsel}`:`${cn} is taking aim…`}
+  else st.innerHTML=`<b>${esc(g.names[g.winner])} wins!</b>`;
+  const lg=hidden?[]:logFor(g,g.me);
+  $('log').innerHTML=lg.map(e=>`<li class="${e.c}">${esc(e.t)}</li>`).join('')||'<li>No shots fired yet.</li>';
+  const intel=g.me>=0&&!hidden?g.know[g.me].intel:[];$('intelBox').hidden=!intel.length;$('intel').innerHTML=[...intel].reverse().map(x=>`<li>${esc(x)}</li>`).join('');
+  $('roster').innerHTML=g.names.map((n,p)=>{const tag=g.phase==='lobby'?(lr[p]?'Ready':'Placing ships'):g.phase==='setup'?(S.mode==='local'?(p<S.p?'Ready':p===S.p?'Placing ships':'Waiting'):''):g.out.has(p)?'Sunk':`${afloat(p)} afloat`;
+    return `<li class="${g.phase==='play'&&p===g.cur?'cur':''} ${g.out.has(p)?'out':''}"><span>${esc(n)}${p===g.me&&S.mode==='online'?' (you)':''}</span><span>${tag}</span></li>`}).join('');
+  $('info').textContent=cfgSummary(g.cfg);
+  $('quit').textContent=g.phase==='over'?'Main menu':'Leave game';
+  cover(g);keep(g);
+}
+function cover(g){
+  const c=$('cover'),b2=$('covB2');b2.hidden=true;let on=false,t='',p='',b='';
+  if(S.mode==='local'&&S.cover&&g.phase!=='over'){on=true;const n=g.names[g.me];
+    t=`Pass to ${n}`;
+    if(g.phase==='setup')p=`${n}, place your fleet. Everyone else, no peeking!`;
+    else{const since=[];for(const e of logFor(g,g.me)){if(e.by===g.me&&!e.pub)break;since.push(e.t)}p=since.length?since.slice(0,6).reverse().join('\n'):(S.lastMsg||'')}
+    b=g.phase==='setup'?`I'm ${n}, show my board`:`I'm ${n}, take my turn`}
+  if(g.phase==='over'&&!S.seen){on=true;b2.hidden=false;b='See the boards';const w=g.names[g.winner];
+    t=S.mode==='online'&&g.winner===g.me?'Victory':`${w} wins`;
+    p=`${w} is the last captain afloat after ${g.turns[g.winner]} turns.`}
+  c.classList.toggle('on',on);if(on){$('covT').textContent=t;$('covP').textContent=p;$('covB').textContent=b}
+}
+
+/* ---------- placing ---------- */
+const placingNow=()=>S.mode==='local'?S.phase==='setup'&&!S.cover:S.mode==='online'&&!S.ready&&!!O.s[0];
+const myPieces=()=>S.mode==='local'?S.ships[S.p]:S.ships;
+const curCfg=()=>S.mode==='local'?S.cfg:(O.s[0]&&O.s[0].cfg);
+$('bMe').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!placingNow())return;const cfg=curCfg();if(!cfg)return;
+  const pc=myPieces(),pl=placeList(cfg);if(pc.length>=pl.length)return;const d=pl[pc.length],cs=shape(d,+b.dataset.i,S.horiz,cfg.size);
+  if(fits(pc,cs,d.kind)){pc.push({name:d.name,kind:d.kind,cells:cs});render()}});
+$('bMe').addEventListener('pointerover',e=>{const b=e.target.closest('button');if(!b||!placingNow()||e.pointerType==='touch')return;if(hov!==+b.dataset.i){hov=+b.dataset.i;render()}});
+$('bMe').addEventListener('pointerleave',()=>{if(hov>=0){hov=-1;render()}});
+$('rot').onclick=()=>{S.horiz=!S.horiz;render()};
+$('rnd').onclick=()=>{const cfg=curCfg();if(!cfg)return;const f=randomFleet(cfg);if(S.mode==='local')S.ships[S.p]=f;else S.ships=f;render()};
+$('undo').onclick=()=>{myPieces().pop();render()};
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('setD').classList.contains('on'))return closeSet();
+  if(e.target.closest('input,select'))return;
+  if((e.key==='r'||e.key==='R')&&placingNow()){S.horiz=!S.horiz;render()}});
+$('ready').onclick=()=>{const cfg=curCfg();if(!cfg||myPieces().length<placeList(cfg).length)return;hov=-1;
+  if(S.mode==='local'){if(S.p<S.names.length-1){S.p++;S.cover=true}else{S.phase='play';S.cover=true;S.lastMsg='All fleets are in position. Battle stations!'}render()}
+  else onlineReady()};
+
+/* ---------- attacking ---------- */
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.target=+b.dataset.t;aim=-1;render()}});
+$('weap').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.weapon=b.dataset.w;render()}});
+$('bFoe').addEventListener('pointerover',e=>{const b=e.target.closest('button');if(!b||e.pointerType==='touch')return;if(aim!==+b.dataset.i){aim=+b.dataset.i;render()}});
+$('bFoe').addEventListener('pointerleave',()=>{if(aim>=0){aim=-1;render()}});
+$('bFoe').addEventListener('click',e=>{const b=e.target.closest('button');if(b)attack(+b.dataset.i)});
+function attack(i){
+  const g=game();if(!g||!canAct(g))return;const t=pickTarget(g),w=S.weapon||'shot',L=g.left(g.me);
+  if(!(L[w]>0)||g.out.has(t)||t===g.me)return;
+  const seen=view(g,g.me,t).marks;if((w==='shot'||w==='torpedo')&&seen[i])return;
+  if(w==='spy'){
+    if(S.mode==='local')S.actions.push({by:g.me,target:t,type:'spy',at:i,res:{}});
+    else{const m=mySeatCopy();m.actions=[...(m.actions||[]),{t:g.actions.length,target:t,type:'spy',at:i}];O.s[S.seat]=m;save(m)}
+    S.weapon='shot';render();return}
+  if(S.mode==='local'){
+    const res=resolve(S.ships[t],S.cfg.size,g.boards[t].marks,w,i,g.boards[t].shields);S.actions.push({by:g.me,target:t,type:w,at:i,res});
+    const g2=replay(S.names,S.actions,S.cfg),mine=[];for(const e of g2.log){mine.push(e.t);if(e.by===g.me&&!e.pub&&!e.priv)break}
+    S.lastMsg=mine.reverse().join(' ');
+    if(g2.winner!=null){S.seen=false;S.fired=false;render();return}
+    S.fired=true;render();$('endTurn').focus({preventScroll:true});
+  }else{
+    const m=mySeatCopy();m.actions=[...(m.actions||[]),{t:g.actions.length,target:t,type:w,at:i}];O.s[S.seat]=m;save(m);render();
+  }
+}
+$('endTurn').onclick=()=>{if(!S.fired)return;S.fired=false;S.cover=true;S.target=null;S.weapon='shot';aim=-1;render()};
+$('covB').onclick=()=>{if(S.mode==='local'&&S.cover&&game().phase!=='over'){S.cover=false;render();return}S.seen=true;render()};
+$('covB2').onclick=()=>goHome();
+$('quit').onclick=()=>goHome();
+
+/* ---------- local start ---------- */
+const showNames=()=>{const n=+$('np').value;[...$('names').children].forEach((d,k)=>d.hidden=k>=n)};
+$('np').addEventListener('change',showNames);
+$('localGo').onclick=()=>{readCfg();const n=+$('np').value,names=Array.from({length:n},(_,k)=>$('n'+(k+1)).value.trim()||'Player '+(k+1));
+  S={mode:'local',cfg:{...CFG},names,ships:names.map(()=>[]),actions:[],phase:'setup',p:0,cover:true,horiz:true,seen:false,target:null,weapon:'shot'};render()};
+function goHome(){stopPolling();MINE=null;O={s:[],fleetLoaded:false};S={mode:'home'};if(location.hash)history.replaceState(null,'',location.pathname+location.search);render()}
+
+/* ---------- online ---------- */
+const API={url:'https://ykrrwntxqiivuumkjvmu.supabase.co',key:'sb_publishable_hnHK011JcpPdVBG9Z5Mj_Q_Bl3HsbWc'},ONLINE=!!API.url;
+const err=t=>{$('onErr').textContent=t};
+// this device's secret, which proves a seat is ours
+let KEY=ls('bs-key');if(!KEY){KEY=crypto.randomUUID();ls('bs-key',KEY)}
+async function rpc(fn,body){
+  const r=await fetch(`${API.url}/rest/v1/rpc/battleships_${fn}`,{method:'POST',headers:{apikey:API.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+  if(!r.ok)throw Object.assign(new Error('server'),{status:r.status});
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+// other players' data is untrusted, so rebuild it with only the expected types
+const int=(v,a,b)=>clamp(v,a,b,a),objOf=v=>v&&typeof v==='object'?v:{},listOf=v=>Array.isArray(v)?v:[];
+function cleanCfg(c){c=objOf(c);const o={size:clamp(c.size,10,20,10),vis:['shared','hidden','spy'].includes(c.vis)?c.vis:'shared',hoard:Object.hasOwn(HOARD,c.hoard)?c.hoard:'none'};
+  for(const[k,m]of[['torpedo',20],['bomb',20],['radar',20],['shields',5],['spy',10]])o[k]=int(c[k],0,m);
+  for(const k of Object.values(CHK))o[k]=!!c[k];return o}
+function cleanResult(r){r=objOf(r);const o={cells:{},sunk:listOf(r.sunk).map(s=>({name:String(objOf(s).name),kind:s&&s.kind==='fleet'?'fleet':'line',cells:listOf(objOf(s).cells).map(j=>int(j,0,399))})),boats:int(r.boats,0,400),hits:int(r.hits,0,400),lost:!!r.lost};
+  for(const j in objOf(r.cells))if(/^\d{1,3}$/.test(j)&&+j<400)o.cells[j]=r.cells[j]===2?2:1;
+  if(r.radar!=null)o.radar=int(r.radar,0,25);if(r.shield!=null)o.shield=int(r.shield,0,399);return o}
+function cleanSeat(d,seat){d=objOf(d);const o={name:String(d.name||'Captain').slice(0,16),ready:!!d.ready,results:{},
+    actions:listOf(d.actions).map(a=>{a=objOf(a);return{t:int(a.t,0,1e6),target:int(a.target,0,5),type:WEAP.some(w=>w[0]===a.type)?a.type:'shot',at:int(a.at,0,399)}})};
+  for(const k in objOf(d.results))if(/^\d_\d{1,4}$/.test(k))o.results[k]=cleanResult(d.results[k]);
+  if(seat===0){o.cfg=cleanCfg(d.cfg);o.started=!!d.started;o.players=listOf(d.players).map(p=>int(p,0,5))}
+  return o}
+const blankSeat=n=>({name:n,ready:false,actions:[],results:{}});
+const myName=()=>{const n=$('myName').value.trim()||'Captain';ls('bs-name',n);return n};
+const netErr=()=>err('Could not reach the game server. Check your connection and try again.');
+$('create').onclick=async()=>{
+  readCfg();const n=myName();err('Creating your game…');$('create').disabled=true;
+  try{await enter(await rpc('create',{p_key:KEY,p_data:{...blankSeat(n),cfg:{...CFG},started:false,players:[]}}))}catch(e){netErr()}
+  $('create').disabled=false;
+};
+$('join').onclick=async()=>{
+  const code=$('joinCode').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(code))return err('Enter the 4-letter game code.');
+  const n=myName();err('Looking for the game…');$('join').disabled=true;
+  try{const r=await rpc('join',{p_code:code,p_key:KEY,p_data:blankSeat(n)});
+    if(r.error)err({missing:'No game found with that code.',started:'That game has already started.',full:'That game is full (6 captains).'}[r.error]);
+    else await enter(code)}catch(e){netErr()}
+  $('join').disabled=false;
+};
+$('invite').onclick=async()=>{
+  const url=location.origin+location.pathname+'#game-'+S.code.toLowerCase(),b=$('invite');
+  if(navigator.share){try{await navigator.share({title:'Battleships',text:`Join my Battleships game. The code is ${S.code}.`,url})}catch(e){}return}
+  try{await navigator.clipboard.writeText(url);b.textContent='Link copied'}catch(e){b.textContent=url}
+  setTimeout(()=>b.textContent='Share invite',3000);
+};
+async function enter(code){
+  err('Connecting…');let st;
+  try{st=await rpc('state',{p_code:code,p_key:KEY})}catch(e){return netErr()}
+  if(!st){if(ls('bs-last')===code)ls('bs-last','');showSaved();return err('That game is no longer available.')}
+  err('');ls('bs-last',code);history.replaceState(null,'','#game-'+code.toLowerCase());
+  const f=st.fleet||{};
+  S={mode:'online',code,seat:st.seat,name:'',ships:f.ships||[],horiz:true,ready:!!f.ready,seen:false,target:null,weapon:'shot'};
+  O={s:[],fleetLoaded:true,version:0};MINE=null;applyState(st);startPolling();
+}
+function applyState(st){
+  O.version=st.version;
+  for(let s=0;s<6;s++){const d=st.seats[s];
+    // only this device writes its own seat, so after the first read the local copy is the truth
+    if(s===S.seat){if(!MINE&&d)MINE=cleanSeat(d,s);O.s[s]=MINE}else O.s[s]=d?cleanSeat(d,s):null}
+  onSeats();
+}
+let pollT=0,pollRun=0;
+const net=ok=>{$('net').hidden=ok};
+function stopPolling(){clearTimeout(pollT);pollRun++;net(true)}
+function startPolling(){stopPolling();const run=pollRun;
+  const tick=async()=>{
+    if(!document.hidden){try{const st=await rpc('state',{p_code:S.code,p_key:KEY,p_version:O.version});if(run!==pollRun)return;net(true);if(st)applyState(st)}catch(e){if(run!==pollRun)return;net(false)}}
+    pollT=setTimeout(tick,2000)};
+  pollT=setTimeout(tick,1500)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.mode==='online')startPolling()});
+// saves go out one at a time, newest wins, and keep retrying until they arrive
+const queued={};let sending=false;
+function queueSave(code,obj,fleet){queued[code]={data:JSON.parse(JSON.stringify(obj)),fleet:fleet||(queued[code]||{}).fleet||null};send()}
+async function send(){
+  if(sending)return;sending=true;
+  for(let code;code=Object.keys(queued)[0];){const q=queued[code];
+    try{await rpc('save',{p_code:code,p_key:KEY,p_data:q.data,p_fleet:q.fleet});if(queued[code]===q)delete queued[code];net(true)}
+    catch(e){if(e.status>=400&&e.status<500&&e.status!==429){delete queued[code];continue}net(false);await new Promise(r=>setTimeout(r,2000))}}
+  sending=false;
+}
+function mySeatCopy(){return MINE?JSON.parse(JSON.stringify(MINE)):blankSeat(S.name)}
+function save(obj,fleet){MINE=obj;O.s[S.seat]=obj;queueSave(S.code,obj,fleet)}
+function onSeats(){
+  if(S.mode!=='online')return;
+  const g=game();
+  // answer an attack aimed at me, using my private fleet and shields
+  if(g&&g.pending&&g.pending.target===g.me&&O.fleetLoaded&&S.ready&&S.ships.length){
+    const a=g.pending,m=mySeatCopy();m.results=m.results||{};const key=a.by+'_'+a.k;
+    if(!m.results[key]){m.results[key]=resolve(S.ships,g.cfg.size,g.boards[g.me].marks,a.type,a.at,g.boards[g.me].shields);O.s[S.seat]=m;save(m)}
+  }
+  render();
+}
+function onlineReady(){
+  S.ready=true;const m=mySeatCopy();m.ready=true;save(m,{ships:S.ships,ready:true});render();
+}
+$('startOnline').onclick=()=>{const g=game();if(!g||S.seat!==0||g.phase!=='lobby')return;
+  const m=mySeatCopy();m.started=true;m.players=g.seats.filter((s,p)=>g.lobbyReady[p]);O.s[0]=m;save(m);render()};
+
+/* ---------- saved games ---------- */
+// a pass-and-play game survives the app being closed; an online one is rejoined by its code
+function keep(g){
+  if(S.mode==='local')ls('bs-local',g.phase==='over'?'':JSON.stringify(S));
+  else if(S.mode==='online'&&g.phase==='over'&&ls('bs-last')===S.code)ls('bs-last','');
+}
+function savedLocal(){try{const d=JSON.parse(ls('bs-local')||'null');return d&&d.mode==='local'?d:null}catch(e){return null}}
+function showSaved(){$('localRes').hidden=!savedLocal();const c=ls('bs-last');$('rejoin').hidden=!c||!ONLINE;$('rejoin').textContent='Rejoin '+c}
+$('localRes').onclick=()=>{const d=savedLocal();if(!d)return;S=d;S.cover=true;render()};
+$('rejoin').onclick=()=>enter(ls('bs-last'));
+
+/* ---------- boot ---------- */
+const hashCode=()=>((location.hash.match(/^#game-([a-z]{4})$/i)||[])[1]||'').toUpperCase();
+const prefill=()=>{const h=hashCode();if(h)$('joinCode').value=h};
+addEventListener('hashchange',()=>{if(S.mode==='home')prefill()});
+$('myName').value=ls('bs-name')||'';showNames();prefill();
+if(!ONLINE){for(const id of['create','join'])$(id).disabled=true;err('Online play is not switched on yet.')}
+$('install').hidden=!(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone);
+render();
+if(ONLINE&&hashCode()&&hashCode()===ls('bs-last'))enter(hashCode());
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body></html>
