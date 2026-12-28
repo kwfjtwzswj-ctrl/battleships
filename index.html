@@ -3,8 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Battleships</title>
 <meta name="description" content="Hide your fleet and sink everyone else's. Battleships for two to six players, on one device or online.">
-<meta name="theme-color" content="#4b5961" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#232d33" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0d4a6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Battleships">
@@ -16,226 +15,226 @@
 <style>
 @font-face{font-family:Saira;font-weight:400 700;font-display:swap;src:url(fonts/saira.woff2) format('woff2')}
 @font-face{font-family:'Saira Stencil One';font-weight:400;font-display:swap;src:url(fonts/saira-stencil-one.woff2) format('woff2')}
-:root{color-scheme:light dark;--bg:light-dark(#d9e0e4,#0f1519);--ink:light-dark(#15212a,#e6ecef);--case:light-dark(#4b5961,#232d33);--case2:light-dark(#3c4850,#1a2227);--sea:light-dark(#17608a,#103f5c);--cell:light-dark(#2373a2,#17577d);--hit:#e0262b;--soft:light-dark(#5a6870,#9aa8b0);--card:light-dark(#fff,#1a2328);--radar:#3ce08a;--shield:#ffd23f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--sea:#0d4a6e;--deep:#093653;--water:#1b6d9c;--line:rgba(255,255,255,.2);--red:#e0262b;--steel:#c3ccd1;--ink:#12202a;--soft:#51636e;--radar:#45e695;--gold:#ffd84a;
+  --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
-header{background:var(--case);color:#fff;padding:18px 16px 16px;border-bottom:6px solid var(--case2)}
-.wrap{max-width:1240px;margin:0 auto}
-header .wrap{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
-h1{font:400 clamp(34px,7vw,52px)/1.05 'Saira Stencil One',Saira,sans-serif;margin:0;letter-spacing:.02em}
-#status{margin:6px 0 0;font-size:18px;font-weight:600;min-height:1.5em}
-#status b{color:#ff8487}
-.hright{display:flex;align-items:center;gap:16px}
-#code{font-size:15px;opacity:.9;text-align:right}#code b{font:400 26px 'Saira Stencil One',sans-serif;letter-spacing:.08em;display:block}
-#cog{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
-#cog:hover{background:rgba(255,255,255,.12)}#cog svg{width:28px;height:28px}
-#cog:focus-visible{outline:3px solid #fff;outline-offset:2px}
-main{padding:20px 16px}
-.game{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
-section h2{font:600 20px/1.2 Saira,sans-serif;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-section h2 small{font-size:15px;color:var(--soft);font-weight:400}
-.board{display:grid;gap:2px;background:var(--sea);padding:6px;border-radius:12px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.25),0 6px 0 var(--case2);user-select:none;touch-action:manipulation}
-.board.big{gap:1px;padding:4px}
-.board>*{aspect-ratio:1}
-.lab{display:grid;place-items:center;color:rgba(255,255,255,.75);font-size:clamp(8px,2.2vw,14px);font-weight:600}
-.board.big .lab{font-size:clamp(7px,1.4vw,11px)}
-.board button{border:0;padding:0;background:var(--cell);border-radius:3px;position:relative;font:inherit;color:inherit;cursor:default}
-.board button:focus-visible{outline:3px solid #fff;outline-offset:-1px;z-index:1}
-.armed .foe button{cursor:crosshair}
-.armed .foe button:hover{background:#3b8fc0}
-.placing .mine button{cursor:pointer}
-.ship{background:linear-gradient(135deg,#c3ccd1,#7d8a92)!important}
-.ship.boat{border-radius:50%!important}
-.sunk.ship{background:linear-gradient(135deg,#6d777d,#3e474c)!important}
-.h0{border-radius:45% 3px 3px 45%!important}.h1{border-radius:3px 45% 45% 3px!important}
-.v0{border-radius:45% 45% 3px 3px!important}.v1{border-radius:3px 3px 45% 45%!important}
-.pv{background:rgba(255,255,255,.55)!important}.bad{background:rgba(224,38,43,.6)!important}
-.aim{box-shadow:inset 0 0 0 2px #ffe14d}
-.shd{box-shadow:inset 0 0 0 3px var(--shield)}
-.shdx{box-shadow:inset 0 0 0 3px var(--shield);background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(255,210,63,.35) 4px 7px)!important}
-.hit::after,.miss::after,.wait::after{content:'';position:absolute;inset:27%;border-radius:50%}
-.hit::after{background:radial-gradient(circle at 35% 35%,#ff9a9c,var(--hit) 55%,#7d0c0f)}
-.miss::after{background:radial-gradient(circle at 35% 35%,#fff,#e9eef0 55%,#9aa6ad)}
-.wait::after{border:2px dashed #fff;animation:spin 2s linear infinite}
-@keyframes spin{to{transform:rotate(1turn)}}
-.board button[data-r]::before{content:attr(data-r);position:absolute;inset:4%;display:grid;place-items:center;font-weight:700;color:var(--radar);font-size:clamp(9px,2.2vw,17px);z-index:1;text-shadow:0 0 4px #000;border:2px solid var(--radar);border-radius:50%}
-.board button.dec[data-r]::before{border-style:dashed}
-.last{outline:2px solid #fff;outline-offset:-2px}
-.dim .board{opacity:.5}
-.fleet{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 0;padding:0;list-style:none;font-size:15px}
-.fleet li{display:flex;align-items:center;gap:6px}
-.fleet i{display:inline-flex;gap:2px}.fleet i span{width:10px;height:10px;border-radius:2px;background:#8b989f}
-.fleet i.boats span{border-radius:50%}
-.fleet i.sh span{background:transparent;border:2px solid var(--shield)}
-.fleet i span.x{background:var(--hit)}
-.fleet .gone{text-decoration:line-through;color:var(--soft)}
-.fleet .now{font-weight:700}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
-.btn{font:600 16px Saira,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--case);background:transparent;color:var(--ink);cursor:pointer}
-.btn.go{background:var(--hit);border-color:var(--hit);color:#fff}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
-.tabs,.weap{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.tabs button,.weap button{font:600 15px Saira,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--case);background:transparent;color:var(--ink);cursor:pointer}
-.tabs button[aria-pressed=true],.weap button[aria-pressed=true]{background:var(--case);color:#fff}
-.tabs button.out{text-decoration:line-through;opacity:.5}
-.weap button:disabled{opacity:.35;cursor:not-allowed}
-.weap small{font-weight:400;opacity:.85;margin-left:4px}
-.weap .free{border-style:dashed}
-.below{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;align-items:start;margin-top:28px}
-#log,#intel{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;font-size:15px;border-top:3px solid var(--case)}
-#log li,#intel li{padding:6px 2px;border-bottom:1px solid color-mix(in srgb,var(--soft) 35%,transparent)}
-#log li.h{color:var(--hit);font-weight:600}
-#log li.s{background:color-mix(in srgb,var(--hit) 14%,transparent);font-weight:700}
-#log li.g{background:color-mix(in srgb,var(--shield) 22%,transparent)}
-#log li.q{color:var(--soft)}
-#roster{list-style:none;margin:0;padding:0;border-top:3px solid var(--case)}
-#roster li{display:flex;justify-content:space-between;gap:8px;padding:6px 2px;border-bottom:1px solid color-mix(in srgb,var(--soft) 35%,transparent)}
-#roster li.cur{font-weight:700}#roster li.out{color:var(--soft);text-decoration:line-through}
-h3{font:600 18px Saira,sans-serif;margin:0 0 8px}
-.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
-.mode{background:var(--card);border-radius:14px;padding:22px;border-top:8px solid var(--case);box-shadow:0 4px 0 color-mix(in srgb,var(--case) 30%,transparent)}
-.mode h2{font:400 32px/1.05 'Saira Stencil One',sans-serif;margin:0 0 6px}
-.mode p{margin:0 0 14px;color:var(--soft)}
-label{display:block;font-weight:600;font-size:15px;margin:10px 0 4px}
-input,select{font:16px Saira,sans-serif;width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:2px solid color-mix(in srgb,var(--soft) 50%,transparent);background:var(--bg);color:var(--ink)}
-input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--hit);flex:none;margin:2px 0 0}
-.check{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:12px 0 0}
-.check span small{display:block;font-weight:400;color:var(--soft);font-size:14px}
-#joinCode{text-transform:uppercase;letter-spacing:.15em;font-weight:700}
-.row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.row>div{flex:1 1 130px}
-.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 8px}
-.err{color:var(--hit);font-weight:600;min-height:1.5em;margin:8px 0 0}
-.note{font-size:14px;color:var(--soft);margin-top:12px}
-.hero{max-width:1240px;margin:0 auto 22px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.hero svg{width:min(100%,520px);height:auto}
-.hero p{font-size:18px;margin:0}
-.hero .sum{font-size:15px;color:var(--soft);margin-top:6px}
-.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;min-height:24px}
-.cover{position:fixed;inset:0;display:none;place-items:center;background:var(--case);color:#fff;padding:16px;z-index:5;text-align:center}
-.cover.on{display:grid}
-.cover h2{font:400 clamp(36px,8vw,56px)/1.05 'Saira Stencil One',sans-serif;margin:0 0 10px}
-.cover p{margin:0 auto 20px;font-size:18px;max-width:560px;white-space:pre-line}
-.cover .btn{border-color:#fff;color:#fff;font-size:18px;min-height:52px;padding:0 28px}
-.cover .btn.go{border-color:var(--hit)}
-#setD{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,16,20,.6);padding:16px;z-index:6}
-#setD.on{display:grid}
-#setD>div{background:var(--card);border-radius:14px;padding:22px;max-width:520px;width:100%;max-height:90vh;overflow:auto;border-top:8px solid var(--case)}
-#setD h2{font:400 32px/1.05 'Saira Stencil One',sans-serif;margin:0 0 4px}
-#setD h3{margin:22px 0 2px;padding-top:12px;border-top:2px solid color-mix(in srgb,var(--soft) 30%,transparent)}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:0 8px}
-.hint{font-size:14px;color:var(--soft);margin:4px 0 0}
-footer{padding:0 16px 28px;color:var(--soft);font-size:14px}
-footer p{margin:0 0 6px}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:#fff;font:16px/1.4 Saira,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:'Saira Stencil One',Saira,sans-serif;font-weight:400;line-height:1.05}
+button,input,select{font:600 16px Saira,sans-serif;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 [hidden]{display:none!important}
-@media(max-width:900px){.playing #foe{order:-1}}
-@media(prefers-reduced-motion:reduce){.wait::after{animation:none}}
-header{padding:calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 16px calc(16px + env(safe-area-inset-left))}
-main{padding:20px calc(16px + env(safe-area-inset-right)) 20px calc(16px + env(safe-area-inset-left))}
-footer{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
-button,.board{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none}
-#net{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#15212a;color:#fff;padding:10px 18px;border-radius:22px;font-weight:600;font-size:15px;z-index:7;white-space:nowrap}
-#install{background:var(--card);border-radius:12px;padding:12px 16px;margin:0 0 20px;font-size:15px}
+.big{display:block;width:100%;min-height:54px;border:0;border-radius:12px;background:var(--red);color:#fff;font-size:19px;font-weight:700}
+.big.alt{background:#fff;color:var(--ink)}
+.big.line{background:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.big:disabled{background:rgba(255,255,255,.14);color:rgba(255,255,255,.75);cursor:default}
+.link{background:none;border:0;min-height:44px;padding:0 10px;text-decoration:underline;text-underline-offset:4px}
+
+/* start screens */
+#homeV,#localV,#onlineV{min-height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:0 calc(20px + var(--r)) calc(16px + var(--b)) calc(20px + var(--l))}
+#homeV svg{display:block;flex:1 1 200px;min-height:170px;max-height:360px;width:calc(100% + 40px);margin:0 -20px}
+#homeV h1{font-size:clamp(44px,13vw,66px);text-align:center;margin:20px 0 6px}
+#homeV>p{text-align:center;font-size:17px;margin:0 0 20px}
+.stack{display:grid;gap:12px}
+.two{display:flex;justify-content:center;gap:18px;margin-top:10px}
+#install{font-size:14px!important;margin:6px 0 0!important;opacity:.85}
+.head{display:flex;align-items:center;gap:8px;padding:calc(10px + var(--t)) 0 16px}
+.head h2{font-size:30px}
+.round{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}
+.round svg{width:24px;height:24px}
+.card{background:#fff;color:var(--ink);border-radius:16px;padding:18px;margin:0 0 14px}
+.card .big{margin-top:16px}
+label,.lab2{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
+input,select{width:100%;min-height:48px;padding:0 14px;border-radius:10px;border:2px solid #b9c6cd;background:#fff;color:var(--ink)}
+#joinCode{text-transform:uppercase;letter-spacing:.2em;font-size:22px;font-weight:700}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-height:46px;border-radius:10px;border:2px solid #b9c6cd;background:#fff;padding:0 4px}
+.seg button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+#names{display:grid;gap:8px;margin-top:16px}
+.err{font-weight:600;text-align:center;min-height:1.4em}
+
+/* game: every row keeps its place, so nothing jumps between turns */
+#gameV{position:fixed;inset:0;height:100dvh;display:grid;grid-template:"top" 62px "tabs" 44px "panes" minmax(0,1fr) "weap" 60px "act" 54px/minmax(0,1fr);gap:8px;
+  padding:calc(8px + var(--t)) calc(12px + var(--r)) calc(10px + var(--b)) calc(12px + var(--l))}
+#top{grid-area:top;display:flex;align-items:center;gap:10px}
+#msg{flex:1;height:62px;display:flex;flex-direction:column;justify-content:center;border-radius:12px;padding:0 14px;background:rgba(255,255,255,.1)}
+#msg b{font-size:21px;line-height:1.15;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#msg span{font-size:14.5px;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#msg.go{background:#fff;color:var(--ink)}
+#msg.hit{background:var(--red)}
+#tabs{grid-area:tabs;display:flex;gap:6px}
+#tabs button{flex:1;border:0;border-radius:10px;background:rgba(0,0,0,.2);color:#fff;padding:0 6px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:4px solid transparent}
+#tabs button span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tabs button small{font-weight:400;font-size:12.5px}
+#tabs button.foe[aria-pressed=true]{background:rgba(255,255,255,.18);border-color:var(--red)}
+#tabs button.own[aria-pressed=true]{background:rgba(255,255,255,.18);border-color:var(--steel)}
+#tabs button.out span{text-decoration:line-through;opacity:.7}
+#codeRow{grid-area:tabs;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#codeRow p b{font:400 26px 'Saira Stencil One',sans-serif;letter-spacing:.1em;margin-left:6px;vertical-align:-3px}
+#codeRow button{min-height:44px;border:0;border-radius:10px;padding:0 16px;background:#fff;color:var(--ink)}
+#panes{grid-area:panes;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.pane{grid-area:1/1;display:grid;grid-template-rows:minmax(0,1fr) 24px;gap:6px;visibility:hidden}
+.pane.on{visibility:visible}
+.pane h3{display:none}
+.fit{container-type:size;display:grid;place-items:center;position:relative}
+.board{--g:17px;position:relative;width:min(100cqw,100cqh);height:min(100cqw,100cqh);display:grid;grid-template:var(--g) repeat(var(--n),minmax(0,1fr))/var(--g) repeat(var(--n),minmax(0,1fr));
+  background:linear-gradient(160deg,#2379a9,var(--water));border-radius:12px;padding:0 4px 4px 0;box-shadow:0 0 0 3px var(--steel);-webkit-user-select:none;user-select:none}
+#bFoe{box-shadow:0 0 0 3px var(--red)}
+.board .lab{display:grid;place-items:center;font-size:11px;font-weight:600;color:rgba(255,255,255,.85)}
+.board.tiny .lab{font-size:9px}
+.board button{border:0;padding:0;margin:0;border-radius:0;background:transparent;position:relative;z-index:2;box-shadow:inset 0 0 0 .5px var(--line);cursor:default}
+.board button:focus-visible{outline-offset:-2px}
+.armed #bFoe button{cursor:crosshair}
+.placing #bMe{touch-action:none}.placing #bMe button{cursor:grab;touch-action:none}
+.ship{z-index:1;margin:6%;border-radius:999px;background:linear-gradient(160deg,#dfe5e8,#8d9aa2);position:relative;box-shadow:0 2px 3px rgba(0,0,0,.35)}
+.ship.h{margin:calc(9%/var(--len)) calc(6%/var(--len))}
+.ship::after{content:'';position:absolute;inset:32% 22%;border-radius:4px;background:#6c7a83;box-shadow:inset 0 2px 0 rgba(255,255,255,.3)}
+.ship.v::after{inset:22% 32%}.ship.boat::after{inset:34%;border-radius:50%}
+.ship.sunk{background:linear-gradient(160deg,#5b666c,#333d42)}.ship.sunk::after{background:#252d31}
+.ship.lift{opacity:.3}
+.ship.ghost{z-index:3;box-shadow:0 6px 12px rgba(0,0,0,.5)}.ship.ghost.bad{background:#ff7a7d}
+.sh{z-index:1;margin:8%;border:3px solid var(--gold);border-radius:7px 7px 50% 50%;background:rgba(255,216,74,.25)}
+.sh.used{border-style:dashed;opacity:.7}.sh.lift{opacity:.3}.sh.ghost{z-index:3;opacity:1}
+.board .hit::after,.board .miss::after,.board .wait::after{content:'';position:absolute;inset:23%;border-radius:50%}
+.board .hit::after{background:radial-gradient(circle at 35% 30%,#ffb3b4,var(--red) 50%,#8d0f13);box-shadow:0 0 0 2px #fff}
+.board .miss::after{inset:33%;background:#fff;opacity:.92}
+.board .wait::after{border:3px dashed #fff;animation:spin 2s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.board button[data-r]::before{content:attr(data-r);position:absolute;inset:7%;display:grid;place-items:center;font-weight:700;font-size:min(17px,3.6cqw);color:#06301b;background:var(--radar);border-radius:50%;z-index:1}
+.board button.dec::before{background:transparent;color:var(--radar);box-shadow:inset 0 0 0 2px var(--radar)}
+.board .last{box-shadow:inset 0 0 0 2px #fff}
+.board .hov{background:rgba(255,255,255,.18)}
+.board .aim{background:rgba(255,216,74,.4);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.strip{display:flex;justify-content:center;align-items:center;gap:4px 12px;font-size:14px;overflow:hidden}
+.strip i{display:inline-flex;gap:2px;position:relative}.strip i span{width:9px;height:9px;border-radius:2px;background:var(--steel)}
+.strip i.b span{border-radius:50%}.strip i.s span{background:var(--gold)}
+.strip i span.x{background:var(--red)}
+.strip i.gone{opacity:.75}.strip i.gone::after{content:'';position:absolute;left:-2px;right:-2px;top:3.5px;height:2px;background:#fff}
+#pop{grid-row:weap/act-end;grid-column:1/-1;align-self:end;z-index:4;width:100%;max-width:560px;margin:0 auto;background:#fff;color:var(--ink);border-radius:16px;padding:14px;text-align:center;box-shadow:0 0 0 100vmax rgba(4,24,38,.28),0 10px 30px rgba(0,0,0,.45);animation:up .22s ease-out}
+#pop h2{font-size:32px;overflow-wrap:anywhere}#pop p{font-size:17px;line-height:1.3;margin:4px 0 12px}
+#pop.hit h2{color:#c4161b}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+#weap{grid-area:weap;display:flex;gap:6px;width:100%;max-width:560px;margin:0 auto}
+#weap button{flex:1;position:relative;border:0;border-radius:12px;background:rgba(0,0,0,.2);color:#fff;font-size:13px;padding:4px 2px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#weap button svg{width:27px;height:27px}
+#weap button[aria-pressed=true]{background:#fff;color:var(--ink)}
+#weap button:disabled{opacity:.4;cursor:default}
+#weap em{position:absolute;top:3px;right:5px;font-style:normal;font-size:13px;font-weight:700}
+#weap .chip{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:rgba(0,0,0,.2);font-size:14px;line-height:1.2}
+#weap .chip b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+#weap .wide{flex-direction:row;gap:10px;font-size:17px;background:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+#act{grid-area:act;max-width:560px;margin:0 auto}
+@media(min-width:900px) and (min-height:521px){
+  #gameV{max-width:1200px;margin:0 auto;padding:16px 24px;gap:12px}
+  #panes{grid-template:minmax(0,1fr)/repeat(2,minmax(0,1fr));gap:28px}
+  .pane{visibility:visible;grid-template-rows:auto minmax(0,1fr) 24px}#pFoe{grid-area:1/1}#pMe{grid-area:1/2}
+  .pane h3{display:block;text-align:center;font-size:19px}
+  .placing #pFoe,.lobby #pFoe{display:none}.placing #pMe,.lobby #pMe{grid-area:1/1/2/3}
+  #tabs .own{display:none}#tabs.duo{visibility:hidden}#gameV:has(#tabs.duo:not([hidden])){grid-template-rows:62px 0 minmax(0,1fr) 60px 54px}
+}
+@media(max-height:520px) and (min-width:560px){
+  #gameV{grid-template:"panes top" 62px "panes tabs" 44px "panes ." minmax(0,1fr) "panes weap" 60px "panes act" 54px/minmax(0,1.1fr) minmax(0,1fr);gap:6px 14px}
+  #pop{grid-column:2}#pop h2{font-size:26px}
+}
+
+/* handover, result, dialogs */
+#cover{position:fixed;inset:0;display:grid;place-items:center;background:var(--deep);padding:calc(20px + var(--t)) 24px calc(20px + var(--b));z-index:5;text-align:center}
+#cover>div{width:100%;max-width:400px}
+#cover h2{font-size:clamp(40px,12vw,60px);margin:0 0 14px;overflow-wrap:anywhere}
+#cover ul{list-style:none;margin:0 0 28px;padding:0;font-size:18px;display:grid;gap:6px}
+#cover .big+.big{margin-top:12px}
+dialog{border:0;padding:0;width:min(520px,100%);max-width:100%;max-height:88dvh;margin:auto auto 0;border-radius:20px 20px 0 0;background:#fff;color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(4,24,38,.65)}
+@media(min-width:600px){dialog{margin:auto;border-radius:20px}}
+dialog>div{padding:0 20px calc(20px + var(--b))}
+dialog header{position:sticky;top:0;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px;z-index:2}
+dialog header h2{font-size:28px}dialog .round{background:#e6edf0;color:var(--ink)}
+dialog h3{font-size:17px;font-weight:700;margin:20px 0 6px}
+.set{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:54px;border-bottom:1px solid #dde5e9;padding:6px 0}
+.set>span{flex:1;font-weight:600}.set small{display:block;font-weight:400;font-size:14px;line-height:1.3;color:var(--soft)}
+.step{display:flex;align-items:center;gap:4px}.step b{width:30px;text-align:center;font-size:19px}
+.step button{width:44px;height:44px;border-radius:50%;border:0;background:#e6edf0;font-size:22px;line-height:1}
+.step button:disabled{opacity:.35}
+.tog{flex:none;width:56px;height:34px;border:0;border-radius:17px;background:#9fafb8;position:relative}
+.tog::after{content:'';position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
+.tog[aria-checked=true]{background:var(--sea)}.tog[aria-checked=true]::after{left:26px}
+.how{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px 12px;align-items:center;margin:0}
+.how svg{width:30px;height:30px}.how b{display:block}
+.items button{display:block;width:100%;text-align:left;min-height:52px;border:0;border-bottom:1px solid #dde5e9;background:none;padding:0;font-size:17px}
+.items .red{color:#c4161b}
+#log{list-style:none;margin:0;padding:0;font-size:15px}#log li{padding:7px 0;border-bottom:1px solid #dde5e9}#log .h,#log .s{color:#c4161b;font-weight:600}
+#net{position:fixed;left:50%;top:calc(76px + var(--t));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 18px;border-radius:22px;font-weight:600;font-size:15px;z-index:7;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.board .wait::after{animation:none}#pop{animation:none}}
 </style></head><body>
-<header><div class="wrap"><div><h1>Battleships</h1><p id="status" aria-live="polite">Choose how to play.</p></div>
-<div class="hright"><div id="code" hidden>Game code<b id="codeV"></b></div>
-<button id="cog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.47.47 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button></div></div></header>
-<main>
-  <div id="homeV">
-    <div class="hero">
-      <svg viewBox="0 0 520 120" role="img" aria-label="A grey battleship on blue water"><rect width="520" height="120" rx="12" fill="#17608a"/><path d="M40 78h420l-30 22H78z" fill="#8b989f"/><path d="M120 78v-14h70v-12h60v-16h26v16h50v12h60v14z" fill="#b6c0c6"/><rect x="262" y="20" width="6" height="16" fill="#b6c0c6"/><path d="M196 58h-46M316 58h46" stroke="#5d6b73" stroke-width="5"/><g fill="#fff" opacity=".5"><rect x="20" y="104" width="60" height="3" rx="1.5"/><rect x="200" y="108" width="90" height="3" rx="1.5"/><rect x="400" y="104" width="70" height="3" rx="1.5"/></g><circle cx="470" cy="40" r="9" fill="#e0262b"/><circle cx="440" cy="40" r="9" fill="#f4f6f7"/></svg>
-      <div style="flex:1 1 260px"><p>Hide your fleet, then fire shots, torpedoes and bombs, sweep with radar, spy on rivals and plunder their weapons. The last fleet afloat wins.</p><p class="sum"><span id="sum"></span> <button class="linkbtn" id="sumEdit">Change settings</button></p></div>
-    </div>
-    <p id="install" hidden><b>Keep it on your Home Screen:</b> tap Share, then Add to Home Screen.</p>
-    <div class="home">
-      <div class="mode"><h2>Pass and play</h2><p>Everyone shares this device and hands it over between turns.</p>
-        <label for="np">Players</label><select id="np"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
-        <div class="names" id="names">
-          <div><label for="n1">Player 1</label><input id="n1" maxlength="16" placeholder="Player 1" autocomplete="off"></div>
-          <div><label for="n2">Player 2</label><input id="n2" maxlength="16" placeholder="Player 2" autocomplete="off"></div>
-          <div><label for="n3">Player 3</label><input id="n3" maxlength="16" placeholder="Player 3" autocomplete="off"></div>
-          <div><label for="n4">Player 4</label><input id="n4" maxlength="16" placeholder="Player 4" autocomplete="off"></div>
-          <div><label for="n5">Player 5</label><input id="n5" maxlength="16" placeholder="Player 5" autocomplete="off"></div>
-          <div><label for="n6">Player 6</label><input id="n6" maxlength="16" placeholder="Player 6" autocomplete="off"></div>
-        </div>
-        <div class="tools"><button class="btn go" id="localGo">Start game</button><button class="btn" id="localRes" hidden>Resume saved game</button></div></div>
-      <div class="mode"><h2>Play online</h2><p>Each player uses their own device. One creates a game and shares the code. Up to 6 can join.</p>
-        <label for="myName">Your name</label><input id="myName" maxlength="16" placeholder="Captain" autocomplete="off">
-        <div class="tools"><button class="btn go" id="create">Create game</button><button class="btn" id="rejoin" hidden></button></div>
-        <div class="row" style="margin-top:6px"><div><label for="joinCode">Or join with a code</label><input id="joinCode" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"></div><button class="btn" id="join">Join game</button></div>
-        <p class="err" id="onErr" aria-live="polite"></p>
-        <p class="note">Create a game, then share the invite link or the code with your friends. The game uses the settings of whoever creates it.</p></div>
-    </div>
-  </div>
 
-  <div id="gameV" hidden>
-    <div class="game" id="gameG">
-      <section id="me"><h2><span id="meT">Your fleet</span> <small id="meSub"></small></h2><div class="board mine" id="bMe"></div><ul class="fleet" id="fMe"></ul>
-        <div class="tools" id="setupTools">
-          <button class="btn" id="rot">Rotate (R)</button><button class="btn" id="rnd">Random</button><button class="btn" id="undo">Undo</button><button class="btn go" id="ready">Ready</button>
-        </div>
-      </section>
-      <section id="foe"><h2><span id="foeT">Enemy waters</span> <small id="foeSub"></small></h2>
-        <div class="tabs" id="tabs" role="group" aria-label="Choose a target"></div>
-        <div class="weap" id="weap" role="group" aria-label="Choose a weapon"></div>
-        <div class="board foe" id="bFoe"></div><ul class="fleet" id="fFoe"></ul>
-        <div class="tools"><button class="btn go" id="endTurn" hidden>End turn</button><button class="btn go" id="startOnline" hidden>Start battle</button><button class="btn" id="invite" hidden>Share invite</button></div>
-      </section>
-    </div>
-    <div class="below">
-      <div><h3>Battle log</h3><ul id="log"></ul></div>
-      <div><h3>Captains</h3><ul id="roster"></ul>
-        <div id="intelBox" hidden><h3 style="margin-top:18px">Your intel</h3><ul id="intel"></ul></div>
-        <p id="info" class="hint"></p><div class="tools"><button class="btn" id="quit">Leave game</button></div></div>
-    </div>
+<main id="homeV">
+  <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A battleship at sea">
+    <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0d4a6e"/><stop offset="1" stop-color="#6fb6d3"/></linearGradient><linearGradient id="hull" x2="0" y2="1"><stop stop-color="#b9c4ca"/><stop offset="1" stop-color="#62717a"/></linearGradient></defs>
+    <rect width="400" height="300" fill="url(#sky)"/><circle cx="318" cy="118" r="34" fill="#fff" opacity=".85"/>
+    <path d="M0 196q50-12 100 0t100 0 100 0 100 0v104H0z" fill="#2b83b0"/>
+    <g fill="#9eabb2"><path d="M102 188v-22h52v-20h36v-34h34v34h30v20h54v22z"/><path d="M202 112V70h7v42z"/><path d="M190 86h30v6h-30z"/></g>
+    <g fill="#d5dde1"><path d="M102 188v-22h52v4h-46v18zM154 166v-20h36v5h-30v15zM190 146v-34h34v5h-27v29z"/></g>
+    <g stroke="#4a5860" stroke-width="7" stroke-linecap="round"><path d="M118 170L72 156M284 170l48-14"/></g><path d="M104 176a17 17 0 0 1 34 0zM264 176a17 17 0 0 1 34 0z" fill="#7d8b93"/>
+    <g fill="#274552"><rect x="198" y="122" width="18" height="6"/><rect x="164" y="153" width="8" height="6"/><rect x="178" y="153" width="8" height="6"/><rect x="230" y="153" width="8" height="6"/></g>
+    <path d="M34 184h330l-36 56H70z" fill="url(#hull)"/><path d="M34 184h330l-5 8H40z" fill="#e4eaed"/><path d="M59 222h279l-10 18H70z" fill="#c4262b"/>
+    <path d="M0 232q40-14 80 0t80 0 80 0 80 0 80 0v68H0z" fill="#17608a"/><path d="M0 262q50-12 100 0t100 0 100 0 100 0v38H0z" fill="#0d4a6e"/>
+  </svg>
+  <h1>Battleships</h1><p>Hide your fleet. Sink theirs.</p>
+  <div class="stack">
+    <button class="big alt" id="localRes" hidden>Carry on with saved game</button>
+    <button class="big alt" id="rejoin" hidden></button>
+    <button class="big" id="goOnline">Play online</button>
+    <button class="big line" id="goLocal">Share this device</button>
   </div>
+  <div class="two"><button class="link" data-open="howD">How to play</button><button class="link" data-open="setD">Game settings</button></div>
+  <p id="install" hidden>Tap Share, then Add to Home Screen, to keep it as an app.</p>
 </main>
-<footer><div class="wrap">
-<p><b>Weapons.</b> Shot: uncovers one square. Torpedo: uncovers one square, and on a hit uncovers every ship square joined to it. Bomb: uncovers the square and the 8 around it. Radar: shows how many of those 9 squares hold a ship, without uncovering them. Wide radar: the same over 5×5.</p>
-<p><b>Ships.</b> Aircraft Carrier 5, Battleship 4, Destroyer 3, Submarine 3, Cruiser 2, and a Fleet of 4 one-square boats set in a zigzag. Ships go across or down and may touch. With 3 or more players, pick a target each turn. A captain whose ships are all sunk is out.</p>
-<p><b>Optional rules</b> (switch each on or off with the cog): Shields hidden on your board block a shot or torpedo, or shrink a bomb to one square. Sinking a ship can plunder a random weapon from its owner and earn you a bonus weapon. Three misses in a row earns a Wide radar. Landing a hit decodes that captain's last radar scan. With 3 or more players, rivals' hits can be shared, hidden, or hidden with Spy Intel to peek at a 3×3 patch (a free action that doesn't use your turn).</p></div></footer>
 
-<div id="setD" role="dialog" aria-modal="true" aria-labelledby="setT"><div>
-  <h2 id="setT">Settings</h2><p class="hint">Used for new games you start or create.</p>
-  <h3>Board</h3>
-  <label for="size">Board size</label>
-  <select id="size"><option value="10">10 × 10 (classic)</option><option value="12">12 × 12</option><option value="15">15 × 15</option><option value="20">20 × 20</option></select>
-  <label class="check"><input type="checkbox" id="scale"><span>Add ships to match a bigger board<small id="scaleHint"></small></span></label>
-  <h3>Weapons per player</h3>
-  <div class="grid3">
-    <div><label for="wT">Torpedoes</label><input id="wT" type="number" min="0" max="20" inputmode="numeric"></div>
-    <div><label for="wB">Bombs</label><input id="wB" type="number" min="0" max="20" inputmode="numeric"></div>
-    <div><label for="wR">Radar scans</label><input id="wR" type="number" min="0" max="20" inputmode="numeric"></div>
-    <div><label for="wS">Shields</label><input id="wS" type="number" min="0" max="5" inputmode="numeric"></div>
-  </div>
-  <p class="hint">Normal shots are unlimited. Shields go on your own board after your ships. Set 0 for none.</p>
-  <h3>Extra rules</h3>
-  <label class="check"><input type="checkbox" id="oPlunder"><span>Plunder<small>Sink a ship to steal a random weapon from its owner, if they have one left.</small></span></label>
-  <label class="check"><input type="checkbox" id="oBonus"><span>Bonus weapons<small>Sink a ship to earn a free torpedo or bomb.</small></span></label>
-  <label class="check"><input type="checkbox" id="oBoost"><span>Losers' boost<small>Three misses in a row earns a one-off Wide radar (5×5).</small></span></label>
-  <label class="check"><input type="checkbox" id="oDecode"><span>Radar decoding<small>Land a hit on a captain to see their last radar scan.</small></span></label>
-  <h3>Rivals' hits (3+ players)</h3>
-  <label for="oVis">What you see of other captains' strikes</label>
-  <select id="oVis"><option value="shared">Shared: everyone sees every hit</option><option value="hidden">Hidden: you only see your own strikes</option><option value="spy">Spy Intel: hidden, but you can peek</option></select>
-  <div id="spyOpts">
-    <div class="grid3"><div><label for="oSpy">Spy Intel at start</label><input id="oSpy" type="number" min="0" max="10" inputmode="numeric"></div>
-    <div><label for="oHoard">Stop hoarding</label><select id="oHoard"><option value="none">No limit</option><option value="decay">Recent hits only</option><option value="expire">Use it or lose it</option><option value="shrink">Shrinks over time</option></select></div></div>
-    <label class="check"><input type="checkbox" id="oSpyEarn"><span>Sinking a ship earns another Spy Intel</span></label>
-    <p class="hint" id="hoardHint"></p>
-  </div>
-  <div class="tools"><button class="btn go" id="setOk">Done</button><button class="btn" id="setReset">Reset to defaults</button></div>
-</div></div>
+<main id="localV" hidden>
+  <div class="head"><button class="round" data-home aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Who's playing?</h2></div>
+  <div class="card"><div class="seg" id="np" role="group" aria-label="Number of players"></div><div id="names"></div><button class="big" id="localGo">Start</button></div>
+</main>
 
+<main id="onlineV" hidden>
+  <div class="head"><button class="round" data-home aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Play online</h2></div>
+  <div class="card"><label for="myName">Your name</label><input id="myName" maxlength="16" placeholder="Captain" autocomplete="off"></div>
+  <div class="card" id="joinCard"><label for="joinCode">Got a code from a friend?</label><input id="joinCode" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="big" id="join">Join game</button></div>
+  <button class="big line" id="create">Start a new game</button>
+  <p class="err" id="onErr" aria-live="polite" style="margin-top:14px"></p>
+</main>
+
+<main id="gameV" hidden>
+  <div id="top"><div id="msg" aria-live="polite"><b></b><span></span></div><button class="round" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
+  <div id="tabs" role="group" aria-label="Choose a board"></div>
+  <div id="codeRow" hidden><p>Code<b id="codeV"></b></p><button id="invite">Share invite</button></div>
+  <div id="panes">
+    <section class="pane" id="pFoe"><h3></h3><div class="fit"><div class="board" id="bFoe"></div></div><div class="strip"></div></section>
+    <section class="pane" id="pMe"><h3></h3><div class="fit"><div class="board" id="bMe"></div></div><div class="strip"></div></section>
+  </div>
+  <div id="weap"></div>
+  <button class="big" id="act"></button>
+  <div id="pop" role="dialog" aria-labelledby="popT" hidden><h2 id="popT"></h2><p id="popP"></p><button class="big" id="popB"></button></div>
+</main>
+
+<div id="cover" role="dialog" aria-modal="true" aria-labelledby="covT" hidden><div><h2 id="covT"></h2><ul id="covP"></ul><button class="big" id="covB"></button><button class="big line" id="covB2">Main menu</button></div></div>
+
+<dialog id="setD" aria-labelledby="setT"><div><header><h2 id="setT">Game settings</h2><button class="round" data-close aria-label="Close">✕</button></header>
+  <div class="seg" id="preset"><button data-p="classic">Classic</button><button data-p="full">All extras</button></div><div id="setRows"></div><button class="big" data-close style="margin-top:18px">Done</button></div></dialog>
+<dialog id="howD" aria-labelledby="howT"><div><header><h2 id="howT">How to play</h2><button class="round" data-close aria-label="Close">✕</button></header><div id="howB"></div></div></dialog>
+<dialog id="menuD" aria-labelledby="menuT"><div><header><h2 id="menuT">Menu</h2><button class="round" data-close aria-label="Close">✕</button></header>
+  <div class="items"><button data-open="howD">How to play</button><button data-open="logD">Battle log</button><button class="red" id="quit">Leave game</button></div><p id="quitNote" style="margin-top:12px;font-size:14px;color:var(--soft)"></p></div></dialog>
+<dialog id="logD" aria-labelledby="logT"><div><header><h2 id="logT">Battle log</h2><button class="round" data-close aria-label="Close">✕</button></header><ul id="log"></ul></div></dialog>
 <div id="net" role="status" hidden>Connection lost. Retrying…</div>
-<div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="covT"><div><h2 id="covT"></h2><p id="covP"></p><div class="tools" style="justify-content:center"><button class="btn go" id="covB"></button><button class="btn" id="covB2" hidden>Main menu</button></div></div></div>
 <script>
 {
+/* ---------- rules ---------- */
 const ROWS='ABCDEFGHIJKLMNOPQRST';
 const BASE=[['Aircraft Carrier',5,'line'],['Battleship',4,'line'],['Destroyer',3,'line'],['Submarine',3,'line'],['Cruiser',2,'line'],['Fleet',4,'fleet']];
 const DEF={size:10,scale:false,torpedo:2,bomb:2,radar:3,shields:1,plunder:true,bonus:true,boost:true,decode:true,vis:'spy',spy:1,spyEarn:true,hoard:'decay'};
-const WEAP=[['shot','Shot'],['torpedo','Torpedo'],['bomb','Bomb'],['radar','Radar'],['wide','Wide radar'],['spy','Spy Intel']];
-const NAMES={torpedo:'torpedo',bomb:'bomb',radar:'radar scan',wide:'Wide radar'};
+const WEAP=[['shot','Shot'],['torpedo','Torpedo'],['bomb','Bomb'],['radar','Radar'],['wide','Big radar'],['spy','Spy Intel']];
+const NAMES={torpedo:'torpedo',bomb:'bomb',radar:'radar scan',wide:'big radar'};
 const HOARD={none:'Spy Intel never runs out of power.',decay:'Spy Intel only shows hits from the last 3 rounds, so it is worth more early.',expire:'Each Spy Intel expires 8 of your turns after you get it.',shrink:'Spy Intel shows 3×3 for your first 10 turns, then a plus shape, then 1 square after 20 turns.'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -243,7 +242,6 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorag
 const clamp=(v,a,b,d)=>{v=parseInt(v,10);return isNaN(v)?d:Math.max(a,Math.min(b,v))};
 const rnd=(a,b)=>{let h=(a*2654435761^b*40503)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return h>>>0};
 
-/* ---------- rules ---------- */
 function shipList(cfg){
   const N=cfg.size,list=BASE.map(([name,len,kind])=>({name,len,kind}));
   if(cfg.scale&&N>10){const goal=Math.round(21*N*N/100),cnt={};let tot=21,k=0;
@@ -261,7 +259,7 @@ const shipsOf=pieces=>pieces.filter(s=>s.kind!=='shield');
 const shieldsOf=pieces=>pieces.filter(s=>s.kind==='shield').map(s=>s.cells[0]);
 const at=(ships,i)=>ships.find(s=>s.cells.includes(i));
 const fits=(pieces,cs,kind)=>!!cs&&cs.every(i=>!pieces.some(s=>(kind==='shield')===(s.kind==='shield')&&s.cells.includes(i)));
-function randomFleet(cfg){const N=cfg.size,p=[];for(const d of placeList(cfg)){let cs,t=0;do cs=shape(d,Math.random()*N*N|0,Math.random()<.5,N);while(!fits(p,cs,d.kind)&&++t<5000);p.push({name:d.name,kind:d.kind,cells:cs})}return p}
+function randomFleet(cfg){const N=cfg.size,p=[];for(const d of placeList(cfg)){let cs,t=0;const on=shipsOf(p).filter(s=>s.kind==='line').flatMap(s=>s.cells);do cs=d.kind==='shield'?[on[Math.random()*on.length|0]]:shape(d,Math.random()*N*N|0,Math.random()<.5,N);while(!fits(p,cs,d.kind)&&++t<5000);p.push({name:d.name,kind:d.kind,cells:cs})}return p}
 function area(i,N,rad){const r=i/N|0,c=i%N,o=[];for(let a=-rad;a<=rad;a++)for(let b=-rad;b<=rad;b++){const R=r+a,C=c+b;if(R>=0&&R<N&&C>=0&&C<N)o.push(R*N+C)}return o}
 const nine=(i,N)=>area(i,N,1);
 function orth(i,N){const r=i/N|0,c=i%N,o=[];if(r)o.push(i-N);if(r<N-1)o.push(i+N);if(c)o.push(i-1);if(c<N-1)o.push(i+1);return o}
@@ -293,16 +291,16 @@ function replay(names,actions,cfg){
   const out=new Set(),log=[];let cur=0,pending=null,idx=0;
   const next=p=>{for(let k=1;k<=P;k++){const q=(p+k)%P;if(!out.has(q))return q}return p};
   const live=p=>inv[p].spy.filter(e=>hoard!=='expire'||turns[p]-e<8);
-  const add=(t,c,by,target,o={})=>log.push({t,c,by,target,...o});
+  const add=(t,c,by,target,o={})=>log.push({t,c,by,target,i:idx,...o});
   for(const a of actions){
     const p=a.by,tg=a.target,who=names[p],tn=names[tg],where=cellName(a.at,N);idx++;
     if(a.type==='spy'){
       const sp=live(p);if(!sp.length)continue;const e=sp[0];inv[p].spy.splice(inv[p].spy.indexOf(e),1);
       const cut=hoard==='decay'?idx-3*P:-1;let seen=0;
       for(const j of spyPatch(a.at,N,hoard,turns[p])){const m=boards[tg].marks[j];if(m&&boards[tg].by[j].i>=cut){know[p].cells[tg][j]=m;if(m===2)seen++}}
-      add(`${who} used Spy Intel on ${tn}'s ${where}: ${seen} hit${seen===1?'':'s'} seen.`,'q',p,tg,{priv:true});continue}
+      add(`${who} used Spy Intel on ${tn}'s ${where}: ${seen} hit${seen===1?'':'s'} seen.`,'q',p,tg,{priv:true,seen});continue}
     if(a.type!=='shot'&&inv[p][a.type]>0)inv[p][a.type]--;
-    const wn={shot:'fires at',torpedo:'torpedoes',bomb:'bombs',radar:'sweeps radar over',wide:'sweeps Wide radar over'}[a.type];
+    const wn={shot:'fires at',torpedo:'torpedoes',bomb:'bombs',radar:'sweeps radar over',wide:'sweeps Big radar over'}[a.type];
     if(!a.res){pending=a;cur=p;add(`${who} ${wn} ${tn}'s ${where}…`,'',p,tg,{short:`${who} is attacking ${tn}…`});break}
     const b=boards[tg],r=a.res;
     for(const j in r.cells){b.marks[j]=r.cells[j];b.by[j]={p,i:idx}}Object.assign(know[p].cells[tg],r.cells);
@@ -320,15 +318,15 @@ function replay(names,actions,cfg){
     add(t,c,p,tg,{short:shortT});
     // radar decoding
     if(cfg.decode&&r.hits&&lastRadar[tg]){const L=lastRadar[tg];know[p].dec[L.target][L.at]=L.n;
-      know[p].intel.push(`Decoded ${tn}'s last radar: ${L.wide?'Wide radar':'radar'} over ${names[L.target]}'s ${cellName(L.at,N)} read ${L.n}.`);
-      add(`${who} decoded ${tn}'s last radar scan.`,'q',p,tg,{pub:true})}
+      know[p].intel.push(`Decoded ${tn}'s last radar: ${L.wide?'Big radar':'radar'} over ${names[L.target]}'s ${cellName(L.at,N)} read ${L.n}.`);
+      add(`${who} decoded ${tn}'s last radar scan.`,'q',p,tg,{pub:true,gain:`saw ${tn}'s last radar: ${L.n} at ${names[L.target]}'s ${cellName(L.at,N)}`})}
     // losers' boost
-    if(a.type!=='radar'&&a.type!=='wide'){if(r.hits)miss[p]=0;else if(++miss[p]>=3&&cfg.boost){miss[p]=0;inv[p].wide++;add(`${who} missed three times in a row and earned a Wide radar.`,'g',p,tg,{pub:true})}}
+    if(a.type!=='radar'&&a.type!=='wide'){if(r.hits)miss[p]=0;else if(++miss[p]>=3&&cfg.boost){miss[p]=0;inv[p].wide++;add(`${who} missed three times in a row and earned a Big radar.`,'g',p,tg,{pub:true,gain:'won a big radar'})}}
     // rewards for sinking
     (r.sunk||[]).forEach((s,k)=>{
-      if(cfg.plunder){const ks=['torpedo','bomb','radar','wide'].filter(x=>inv[tg][x]>0);if(ks.length){const x=ks[rnd(idx,k+1)%ks.length];inv[tg][x]--;inv[p][x]++;add(`${who} plundered a ${NAMES[x]} from ${tn}!`,'g',p,tg,{pub:true})}}
-      if(cfg.bonus){const x=['torpedo','bomb'][rnd(idx,k+7)%2];inv[p][x]++;add(`${who} earned a bonus ${NAMES[x]}.`,'g',p,tg,{pub:true})}
-      if(vis==='spy'&&cfg.spyEarn){inv[p].spy.push(turns[p]);add(`${who} earned a Spy Intel.`,'g',p,tg,{pub:true})}});
+      if(cfg.plunder){const ks=['torpedo','bomb','radar','wide'].filter(x=>inv[tg][x]>0);if(ks.length){const x=ks[rnd(idx,k+1)%ks.length];inv[tg][x]--;inv[p][x]++;add(`${who} plundered a ${NAMES[x]} from ${tn}!`,'g',p,tg,{pub:true,gain:`stole a ${NAMES[x]}`,lose:`they stole a ${NAMES[x]}`})}}
+      if(cfg.bonus){const x=['torpedo','bomb'][rnd(idx,k+7)%2];inv[p][x]++;add(`${who} earned a bonus ${NAMES[x]}.`,'g',p,tg,{pub:true,gain:`won a ${NAMES[x]}`})}
+      if(vis==='spy'&&cfg.spyEarn){inv[p].spy.push(turns[p]);add(`${who} earned a Spy Intel.`,'g',p,tg,{pub:true,gain:'won a Spy Intel'})}});
     turns[p]++;
     if(r.lost){out.add(tg);add(`${tn} has been knocked out!`,'s',p,tg,{pub:true})}
     cur=next(p);
@@ -349,38 +347,81 @@ const logFor=(g,v)=>g.log.flatMap(e=>{const open=g.phase==='over'||e.by===v;
   return e.short?[{...e,t:e.short,c:/sank/.test(e.short)?'s':'q'}]:[]});
 
 /* ---------- settings ---------- */
+const CLASSIC={...DEF,torpedo:0,bomb:0,radar:0,shields:0,plunder:false,bonus:false,boost:false,decode:false,vis:'shared'};
+const FLAGS=['scale','plunder','bonus','boost','decode','spyEarn'];
 let CFG={...DEF};try{CFG={...DEF,...JSON.parse(ls('bs-cfg')||'{}')}}catch(e){}
-function cfgSummary(c){const n=shipList(c),ex=[c.plunder&&'plunder',c.bonus&&'bonus weapons',c.boost&&"losers' boost",c.decode&&'radar decoding'].filter(Boolean);
-  return `${c.size}×${c.size} board, ${n.length} ships. Each player: ${c.torpedo} torpedoes, ${c.bomb} bombs, ${c.radar} radar scans, ${c.shields||0} shield${c.shields===1?'':'s'}. Extras: ${ex.length?ex.join(', '):'none'}. Rivals' hits: ${{shared:'shared',hidden:'hidden',spy:'Spy Intel'}[c.vis||'shared']}.`}
-const CHK={scale:'scale',oPlunder:'plunder',oBonus:'bonus',oBoost:'boost',oDecode:'decode',oSpyEarn:'spyEarn'};
-function showCfg(){$('size').value=CFG.size;$('wT').value=CFG.torpedo;$('wB').value=CFG.bomb;$('wR').value=CFG.radar;$('wS').value=CFG.shields;$('oVis').value=CFG.vis;$('oSpy').value=CFG.spy;$('oHoard').value=CFG.hoard;
-  for(const id in CHK)$(id).checked=!!CFG[CHK[id]];
-  $('sum').textContent=cfgSummary(CFG);$('spyOpts').hidden=CFG.vis!=='spy';$('hoardHint').textContent=HOARD[CFG.hoard];
-  $('scaleHint').textContent=CFG.size>10?(CFG.scale?`Longer, but no harder: ${shipList(CFG).length} ships in all.`:'Same ships on a bigger sea: harder and longer.'):'Only applies to boards bigger than 10 × 10.'}
-function readCfg(){CFG={size:clamp($('size').value,10,20,10),torpedo:clamp($('wT').value,0,20,DEF.torpedo),bomb:clamp($('wB').value,0,20,DEF.bomb),radar:clamp($('wR').value,0,20,DEF.radar),shields:clamp($('wS').value,0,5,DEF.shields),
-  vis:['shared','hidden','spy'].includes($('oVis').value)?$('oVis').value:'shared',spy:clamp($('oSpy').value,0,10,DEF.spy),hoard:$('oHoard').value in HOARD?$('oHoard').value:'none'};
-  for(const id in CHK)CFG[CHK[id]]=$(id).checked;ls('bs-cfg',JSON.stringify(CFG));showCfg()}
-['size','wT','wB','wR','wS','oVis','oSpy','oHoard',...Object.keys(CHK)].forEach(id=>$(id).addEventListener('change',readCfg));
-const openSet=()=>{showCfg();$('setD').classList.add('on');$('size').focus()};
-$('cog').onclick=openSet;$('sumEdit').onclick=openSet;
-const closeSet=()=>{readCfg();$('setD').classList.remove('on');$('cog').focus()};
-$('setOk').onclick=closeSet;$('setReset').onclick=()=>{CFG={...DEF};ls('bs-cfg',JSON.stringify(CFG));showCfg()};
-$('setD').addEventListener('click',e=>{if(e.target.id==='setD')closeSet()});
+const ROWSET=[
+  ['Board'],
+  ['size','Board size','pick',[[10,'10×10'],[12,'12×12'],[15,'15×15'],[20,'20×20']]],
+  ['scale','More ships on bigger boards','tog','Keeps a big board just as crowded.',c=>c.size>10],
+  ['Each player starts with'],
+  ['torpedo','Torpedoes','step',20],['bomb','Bombs','step',20],['radar','Radar scans','step',20],['shields','Shields','step',5],
+  ['Extra rules'],
+  ['plunder','Plunder','tog','Sink a ship to steal one of its owner\'s weapons.'],
+  ['bonus','Bonus weapons','tog','Sink a ship to win a torpedo or bomb.'],
+  ['boost','Losers\' boost','tog','Miss 3 in a row to win a 5×5 radar.'],
+  ['decode','Radar decoding','tog','Hit someone to see their last radar scan.'],
+  ['With 3 or more players'],
+  ['vis','Hits on other players','pick',[['shared','Everyone sees them'],['hidden','Hidden'],['spy','Hidden, but you can spy']]],
+  ['spy','Spy Intel at start','step',10,c=>c.vis==='spy'],
+  ['spyEarn','Win Spy Intel','tog','Sink a ship to win another.',c=>c.vis==='spy'],
+  ['hoard','Spy Intel limit','pick',[['none','No limit'],['decay','Recent hits only'],['expire','Use it or lose it'],['shrink','Shrinks over time']],c=>c.vis==='spy']];
+function showCfg(){
+  $('setRows').innerHTML=ROWSET.map(([k,n,type,x,c1])=>{
+    if(!n)return `<h3>${k}</h3>`;if(c1&&!c1(CFG))return '';const v=CFG[k];
+    if(type==='step')return `<div class="set"><span>${n}</span><div class="step"><button data-k="${k}" data-d="-1" aria-label="Fewer: ${n}"${v<=0?' disabled':''}>−</button><b>${v}</b><button data-k="${k}" data-d="1" aria-label="More: ${n}"${v>=x?' disabled':''}>+</button></div></div>`;
+    if(type==='tog')return `<div class="set"><span>${n}<small>${x}</small></span><button class="tog" role="switch" aria-checked="${!!v}" aria-label="${n}" data-k="${k}"></button></div>`;
+    return `<div class="set" style="display:block;padding:10px 0 14px"><label for="c-${k}">${n}</label><select id="c-${k}" data-k="${k}">${x.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('')}</select>${k==='hoard'?`<small style="margin-top:6px">${HOARD[v]}</small>`:''}</div>`}).join('');
+  const same=o=>Object.keys(DEF).every(k=>CFG[k]===o[k]||['size','scale','spy','spyEarn','hoard'].includes(k));
+  for(const b of $('preset').children)b.setAttribute('aria-pressed',same(b.dataset.p==='full'?DEF:CLASSIC));
+}
+function setCfg(o){Object.assign(CFG,o);ls('bs-cfg',JSON.stringify(CFG));showCfg()}
+$('setRows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,d=b.dataset.d;setCfg({[k]:d?Math.max(0,CFG[k]+ +d):!CFG[k]});
+  const again=document.querySelector(`#setRows [data-k="${k}"]${d?`[data-d="${d}"]`:''}`);if(again)again.focus({preventScroll:true})});
+$('setRows').addEventListener('change',e=>{const k=e.target.dataset.k;setCfg({[k]:k==='size'?+e.target.value:e.target.value})});
+$('preset').addEventListener('click',e=>{const p=e.target.dataset.p;if(p){const {size,scale}=CFG;setCfg({...(p==='full'?DEF:CLASSIC),size,scale})}});
+
+/* ---------- icons and help ---------- */
+const svg=s=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s}</svg>`;
+const ICON={shot:svg('<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>'),
+  torpedo:svg('<path d="M7 8h9c3 0 5 2 6 4-1 2-3 4-6 4H7z" fill="currentColor"/><path d="M7 8L3 5v14l4-3"/>'),
+  bomb:svg('<circle cx="10" cy="14.5" r="7" fill="currentColor"/><path d="M15 9l3-3M18 6c1-2 2-2 3-1"/>'),
+  radar:svg('<path d="M12 12L18 5"/><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7.500a4.500 4.500 0 1 0 4.500 4.500"/>'),
+  wide:svg('<path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><circle cx="12" cy="12" r="4"/>'),
+  spy:svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/>'),
+  shield:svg('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" fill="currentColor"/>')};
+const LABEL={shot:'Shot',torpedo:'Torpedo',bomb:'Bomb',radar:'Radar',wide:'Big radar',spy:'Spy'};
+const HINT={shot:'Tap a square, then fire.',torpedo:'A hit runs along the whole ship.',bomb:'Hits a 3×3 area.',radar:'Counts ship squares in a 3×3 area.',wide:'Counts ship squares in a 5×5 area.',spy:'Free peek at others\' hits in this area.'};
+function showHow(){
+  const c=curCfg()||CFG,has=k=>c[k]>0||k==='shot'||k==='wide'&&c.boost||(k==='torpedo'||k==='bomb')&&c.bonus;
+  const row=(k,b,t)=>ICON[k]+`<div><b>${b}</b>${t}</div>`;
+  let h=`<p>Take turns to fire at a square. Red is a hit, white is a miss. Sink every enemy ship to win.</p><h3>Your weapons</h3><div class="how">`+row('shot','Shot','Hits 1 square. Never runs out.')+
+    (has('torpedo')?row('torpedo','Torpedo','Hits 1 square. If it hits, it takes out every joined ship square.'):'')+(has('bomb')?row('bomb','Bomb','Hits a 3×3 area.'):'')+
+    (has('radar')?row('radar','Radar','Tells you how many ship squares are in a 3×3 area.'):'')+(has('wide')?row('wide','Big radar','The same, over 5×5. Miss 3 in a row to win one.'):'')+
+    (c.vis==='spy'?row('spy','Spy','With 3 or more players: see others\' hits in a 3×3 area. Doesn\'t use your turn.'):'')+(c.shields?row('shield','Shield','Sits on one of your ships. Blocks a shot or torpedo, and shrinks a bomb to 1 square.'):'')+'</div>';
+  const ex=[c.plunder&&'steal one of that player\'s weapons',c.bonus&&'win a torpedo or bomb',c.vis==='spy'&&c.spyEarn&&'win a Spy Intel (3 or more players)'].filter(Boolean);
+  if(ex.length)h+=`<h3>When you sink a ship</h3><p>You ${ex.join(', and ')}.</p>`;
+  if(c.decode)h+='<h3>When you hit someone</h3><p>You see the result of their last radar scan.</p>';
+  $('howB').innerHTML=h}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]'),c=e.target.closest('[data-close]'),h=e.target.closest('[data-home]');
+  if(o){const d=$(o.dataset.open);document.querySelectorAll('dialog[open]').forEach(x=>x.close());if(d.id==='setD')showCfg();if(d.id==='howD')showHow();if(d.id==='logD')showLog();d.showModal();d.scrollTop=0}
+  else if(c||e.target.nodeName==='DIALOG'){const d=e.target.closest('dialog');if(d)d.close()}
+  else if(h)goHome()});
 
 /* ---------- state ---------- */
-let S={mode:'home'},hov=-1,aim=-1;
-// local: {mode,cfg,names,ships:[[pieces]...],actions:[],phase,p,cover,fired,horiz,target,weapon,seen,lastMsg}
-// online: {mode,code,seat,name,ships (pieces),horiz,ready,target,weapon,seen}
-let MINE=null,O={s:[],fleetLoaded:false};
+// modes: home, localSetup, onlineSetup, then local or online while a game is running
+// local: {mode,cfg,names,ships:[[pieces]...],actions:[],phase,p,cover,fired,...}   online: {mode,code,seat,ships (pieces),ready,...}
+// both: tab ('foe' or 'me'), target, weapon, aim (chosen square), flash (pop-up on show), q (results waiting for a pop-up), shown (how many actions have been announced)
+let S={mode:'home'},MINE=null,O={s:[],fleetLoaded:false},drag=null,waitT=0;
 
 function game(){
   if(S.mode==='local'){
-    const g=replay(S.names,S.actions,S.cfg),last=[...S.actions].reverse().find(a=>a.type!=='spy');
-    const meIdx=S.phase==='setup'?S.p:S.fired&&last?last.by:g.cur;
-    return {...g,cfg:S.cfg,names:S.names,actions:S.actions,phase:S.phase==='setup'?'setup':g.winner!=null?'over':'play',me:meIdx,pieces:S.ships[meIdx]};
+    const cfg=fix(S.cfg,S.names.length),g=replay(S.names,S.actions,cfg),last=[...S.actions].reverse().find(a=>a.type!=='spy');
+    const meIdx=S.phase==='setup'?S.p:S.fired&&last?last.by:g.winner!=null?g.winner:g.cur;
+    return {...g,cfg,names:S.names,actions:S.actions,phase:S.phase==='setup'?'setup':g.winner!=null?'over':'play',me:meIdx,pieces:S.ships[meIdx]};
   }
   const s0=O.s[0];if(!s0)return null;
-  const cfg=s0.cfg,seats=s0.started?s0.players:O.s.map((d,i)=>d?i:-1).filter(i=>i>=0);
+  const seats=s0.started?s0.players:O.s.map((d,i)=>d?i:-1).filter(i=>i>=0),cfg=fix(s0.cfg,seats.length);
   const names=seats.map(s=>(O.s[s]&&O.s[s].name)||'Captain'),meIdx=seats.indexOf(S.seat);
   const acts=[];seats.forEach((s,p)=>((O.s[s]||{}).actions||[]).forEach((a,k)=>{if(a.target>=seats.length)return;const def=O.s[seats[a.target]];acts.push({...a,by:p,k,res:a.type==='spy'?{}:((def&&def.results)||{})[p+'_'+k]||null})}));
   acts.sort((x,y)=>x.t-y.t);
@@ -388,166 +429,240 @@ function game(){
   const phase=!S.ready?'setup':!s0.started?'lobby':g.winner!=null?'over':'play';
   return {...g,cfg,names,seats,actions:acts,phase,me:meIdx,pieces:S.ships,lobbyReady:s0.started?null:seats.map(s=>!!(O.s[s]&&O.s[s].ready))};
 }
+// with two players there is nobody to spy on
+const fix=(cfg,P)=>P===2?{...cfg,vis:'shared'}:cfg;
+const inGame=()=>S.mode==='local'||S.mode==='online';
+const curCfg=()=>S.mode==='local'?S.cfg:S.mode==='online'?(O.s[0]&&O.s[0].cfg):null;
 function canAct(g){
-  if(g.phase!=='play'||g.pending||g.me<0)return false;
+  if(g.phase!=='play'||g.pending||g.me<0||S.flash)return false;
   if(S.mode==='local')return !S.cover&&!S.fired;
   return g.cur===g.me&&!g.out.has(g.me);
 }
-function pickTarget(g){const P=g.names.length,m=Math.max(g.me,0);if(S.target!=null&&S.target!==g.me&&S.target<P&&!g.out.has(S.target))return S.target;
+function pickTarget(g){const P=g.names.length,m=Math.max(g.me,0);
+  if(S.target!=null&&S.target!==g.me&&S.target<P&&(!g.out.has(S.target)||S.flash||g.phase==='over'))return S.target;
   for(let k=1;k<P;k++){const q=(m+k)%P;if(!g.out.has(q))return q}return (m+1)%P}
 function aimCells(g,w,i){const N=g.cfg.size;return w==='bomb'||w==='radar'?nine(i,N):w==='wide'?area(i,N,2):w==='spy'?spyPatch(i,N,g.cfg.hoard,g.turns[g.me]):[i]}
+const aimable=(g,t,w,i)=>!((w==='shot'||w==='torpedo')&&view(g,g.me,t).marks[i]);
 
-/* ---------- rendering ---------- */
-function boardHTML(N,o){
-  let h='<span></span>'+Array.from({length:N},(_,c)=>`<span class="lab">${c+1}</span>`).join('');
-  for(let r=0;r<N;r++){h+=`<span class="lab">${ROWS[r]}</span>`;for(let c=0;c<N;c++){
-    const i=r*N+c,s=at(o.ships,i),k=[];
-    if(s){k.push('ship');if(o.sunkNames.has(s.name))k.push('sunk');
-      if(s.kind==='fleet')k.push('boat');else{const hz=s.cells[1]-s.cells[0]===1,p=s.cells.indexOf(i);if(p===0)k.push(hz?'h0':'v0');if(p===s.cells.length-1)k.push(hz?'h1':'v1')}}
-    if(o.used&&o.used.has(i))k.push('shdx');else if(o.shields&&o.shields.has(i))k.push('shd');
-    const x=o.marks[i];if(x===2)k.push('hit');else if(x===1)k.push('miss');
-    if(o.wait&&o.wait.has(i))k.push('wait');
-    if(o.pv&&o.pv.includes(i))k.push(o.bad?'bad':'pv');
-    if(o.aim&&o.aim.includes(i))k.push('aim');
-    if(o.last&&o.last.has(i))k.push('last');
-    let rd=o.radar[i];const dec=rd==null&&o.dec&&o.dec[i]!=null;if(dec){rd=o.dec[i];k.push('dec')}
-    h+=`<button data-i="${i}" class="${k.join(' ')}"${rd!=null?` data-r="${rd}"`:''} aria-label="${cellName(i,N)}${x===2?', hit':x===1?', miss':s?', '+esc(s.name):''}${o.shields&&o.shields.has(i)?', shield':''}${rd!=null?(dec?', decoded radar ':', radar ')+rd:''}"></button>`}}
-  return h;
+/* ---------- telling players what happened ---------- */
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+function describe(g,k,v){
+  const a=g.actions[k],r=a.res,N=g.cfg.size,cell=cellName(a.at,N),mine=a.by===v,who=g.names[a.by],tn=g.names[a.target],scan=a.type==='radar'||a.type==='wide';
+  const sunk=(r.sunk||[]).map(s=>s.name).join(' and '),gains=g.log.filter(e=>e.i===k+1&&e.gain);
+  let t,s=`${{shot:'Shot at',torpedo:'Torpedo at',bomb:'Bomb on'}[a.type]} ${cell}`,c=r.hits?'hit':'',st;
+  if(scan){t=mine?(r.radar?`${r.radar} ship square${r.radar===1?'':'s'} found!`:'No ships there'):`${who} scanned you`;s=mine?`In the ${a.type==='wide'?'5×5':'3×3'} box around ${cell}.`:`They checked the ${a.type==='wide'?'5×5':'3×3'} box around ${cell}.`;st=mine?`${r.radar} found`:'scanned'}
+  else if(r.lost){t=mine?`${tn} is out!`:'You\'re out!';st=mine?'Fleet destroyed!':'All sunk!'}
+  else if(sunk){t=mine?`${sunk} sunk!`:`${who} sank your ${sunk}!`;st='Sunk!'}
+  else if(r.hits){t=mine?(r.hits>1?`${r.hits} hits!`:'Hit!'):`${who} hit you!`;st=r.hits>1?`${r.hits} hits!`:'Hit!'}
+  else if(r.shield!=null){t=mine?'Blocked by a Shield':`Your Shield stopped ${who}`;st='Blocked!'}
+  else{t=mine?'Miss':`${who} missed`;st='Miss'}
+  if(r.shield!=null)s+=a.type==='bomb'?', shrunk by a Shield':mine?'. There\'s a ship under it, so try again':'. It\'s used up now';
+  const g2=mine?gains.map(e=>e.gain):gains.filter(e=>e.lose).map(e=>e.lose);
+  return {t,s:s+(g2.length?`${/[.]$/.test(s)?'':'.'} ${cap(g2.join(', '))}.`:''),c,st,line:mine?`Your last go: ${cell}, ${st.toLowerCase().replace('!','')}.`:`${t.replace('!','')} at ${cell}.`};
 }
-function lastCells(g,target,v){const a=g.actions.filter(a=>a.target===target&&a.type!=='spy'&&(a.by===v||target===v||(g.cfg.vis||'shared')==='shared')).pop();if(!a)return new Set();if(!a.res)return new Set([a.at]);return new Set(a.type==='radar'||a.type==='wide'||a.res.shield!=null&&a.type!=='bomb'?[a.at]:Object.keys(a.res.cells).map(Number))}
-const EMPTY={marks:{},radar:{},sunk:[],shields:[]};
+const involved=(g,k)=>{const a=g.actions[k];return a.type!=='spy'&&a.res&&(a.by===g.me||a.target===g.me)};
+// results wait in a queue and are shown one at a time in a pop-up
+function announce(g){
+  let n=g.actions.length;if(g.pending)n=g.actions.indexOf(g.pending);
+  S.q=S.q||[];if(S.shown==null||S.shown>n)S.shown=n;
+  for(let j=S.shown;j<n;j++)if(involved(g,j))S.q.push(j);
+  S.shown=n;S.q=S.q.slice(-3);
+  if(S.mode==='local'&&S.fired&&!S.flash&&!S.q.length)for(let j=n-1;j>=0;j--)if(involved(g,j)){S.q.push(j);break}
+  if(!S.flash&&S.q.length){const k=S.q.shift(),a=g.actions[k];S.flash=describe(g,k,g.me);S.aim=-1;S.weapon='shot';if(a.by===g.me){S.tab='foe';S.target=a.target}else S.tab='me'}
+}
+function drawPop(g){
+  const f=S.flash,el=$('pop'),was=el.hidden;el.hidden=!f||S.mode==='local'&&S.cover&&g.phase!=='over';if(el.hidden)return;
+  el.className=f.c;$('popT').textContent=f.t;$('popP').textContent=f.s;
+  $('popB').textContent=S.mode==='local'&&S.fired?`End turn, pass to ${g.names[g.cur]}`:g.phase==='over'?'See who won':f.next||(S.mode==='online'&&!S.q.length&&g.cur===g.me&&!g.pending?'Take my turn':'OK');
+  if(was)$('popB').focus({preventScroll:true});
+}
+$('popB').onclick=()=>{S.flash=null;S.was=null;
+  if(S.mode==='local'&&S.fired){S.fired=false;S.cover=true;S.target=null;S.weapon='shot'}
+  render()};
+
+/* ---------- drawing ---------- */
+const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+function drawBoard(el,N,o){
+  let h='';const pos=i=>`${(i/N|0)+2}/${i%N+2}`;
+  for(let k=0;k<N;k++)h+=`<span class="lab" style="grid-area:1/${k+2}">${k+1}</span><span class="lab" style="grid-area:${k+2}/1">${ROWS[k]}</span>`;
+  const piece=(s,x)=>{if(s.kind==='shield')return `<i class="sh ${x}" style="grid-area:${pos(s.cells[0])}"></i>`;
+    if(s.kind==='fleet')return s.cells.map(i=>`<i class="ship boat ${x}" style="--len:1;grid-area:${pos(i)}"></i>`).join('');
+    const L=s.cells.length,hz=s.cells[1]-s.cells[0]===1;return `<i class="ship ${hz?'h':'v'} ${x}" style="--len:${L};grid-area:${pos(s.cells[0])}/${hz?`span 1/span ${L}`:`span ${L}/span 1`}"></i>`};
+  for(const s of o.ships||[])h+=piece(s,(o.sunk&&o.sunk.has(s.name)?'sunk ':'')+(o.lift===s.name?'lift':''));
+  for(const j of o.used||[])h+=`<i class="sh used" style="grid-area:${pos(j)}"></i>`;
+  if(o.ghost)h+=piece(o.ghost,'ghost'+(o.ghost.bad?' bad':''));
+  const marks=o.marks||{},radar=o.radar||{},dec=o.dec||{};
+  for(let i=0;i<N*N;i++){const x=marks[i],k=[],s=(o.ships||[]).find(s=>s.cells.includes(i));let rd=radar[i];
+    if(x===2)k.push('hit');else if(x===1)k.push('miss');if(rd==null&&dec[i]!=null){rd=dec[i];k.push('dec')}
+    if(x===2)rd=null;
+    if(o.wait===i)k.push('wait');if(o.last&&o.last.has(i))k.push('last');if(o.aim&&o.aim.includes(i))k.push('aim');
+    h+=`<button data-i="${i}" style="grid-area:${pos(i)}"${k.length?` class="${k.join(' ')}"`:''}${rd!=null?` data-r="${rd}"`:''} aria-label="${cellName(i,N)}${x===2?', hit':x===1?', miss':''}${s?', '+esc(s.name):''}${rd!=null?', radar '+rd:''}"></button>`}
+  el.style.setProperty('--n',N);el.classList.toggle('tiny',N>12);put(el,h);
+}
+function lastCells(g,target){const v=g.me,a=[...g.actions].reverse().find(a=>a.target===target&&a.type!=='spy'&&a.res&&(a.by===v||target===v||(g.cfg.vis||'shared')==='shared'));if(!a)return null;if(a.type==='radar'||a.type==='wide')return new Set(a.by===v?area(a.at,g.cfg.size,a.type==='wide'?2:1):[]);const c=Object.keys(a.res.cells).map(Number);return new Set(c.length?c:[a.at])}
+function strip(defs,hits,sunk,shields){
+  if(defs.length>8)return `${defs.length-sunk.size} of ${defs.length} ships afloat`;
+  return defs.map(d=>{const gone=sunk.has(d.name),h=gone?d.len:hits(d);return `<i class="${d.kind==='fleet'?'b':''}${gone?' gone':''}" role="img" aria-label="${esc(d.name)}${gone?', sunk':''}" title="${esc(d.name)}">${Array.from({length:d.len},(_,j)=>`<span${j<h?' class="x"':''}></span>`).join('')}</i>`}).join('')+(shields?`<i class="s" role="img" aria-label="${shields} shields left" title="Shields left">${'<span></span>'.repeat(shields)}</i>`:'');
+}
 function render(){
-  const home=S.mode==='home';$('homeV').hidden=!home;$('gameV').hidden=home;$('cog').hidden=!home;
-  $('code').hidden=S.mode!=='online';if(S.mode==='online')$('codeV').textContent=S.code;
-  if(home){$('status').textContent='Choose how to play.';$('cover').classList.remove('on');showCfg();showSaved();return}
-  const g=game();if(!g){$('status').textContent='Connecting to the game…';return}
-  const N=g.cfg.size,defs=shipList(g.cfg),plist=placeList(g.cfg),act=canAct(g),gm=$('gameG'),fighting=g.phase==='play'||g.phase==='over';
-  const hidden=S.mode==='local'&&S.cover&&g.phase!=='over';
-  const placing=g.phase==='setup'&&!hidden;
-  const pieces=g.pieces||[],ships=shipsOf(pieces);
-  gm.className='game '+(placing?'placing':g.phase==='play'?'playing'+(act?' armed':''):'');
-  $('foe').classList.toggle('dim',!fighting);
+  const m=S.mode;$('homeV').hidden=m!=='home';$('localV').hidden=m!=='localSetup';$('onlineV').hidden=m!=='onlineSetup';$('gameV').hidden=!inGame();
+  if(!inGame()){$('cover').hidden=true;if(m==='home')showSaved();return}
+  const g=game();if(!g)return;
+  announce(g);
+  const N=g.cfg.size,defs=shipList(g.cfg),act=canAct(g),fighting=g.phase==='play'||g.phase==='over',hidden=m==='local'&&S.cover&&g.phase!=='over';
+  // follow the action: enemy board on your turn, your own while you wait
+  const busy=act||!!(g.pending&&g.pending.by===g.me);
+  if(m==='online'&&g.phase==='play'&&!S.flash&&S.was!==busy){S.was=busy;S.tab=busy?'foe':'me'}
+  if(!fighting)S.tab='me';else if(!S.tab)S.tab='foe';
   const t=pickTarget(g);S.target=t;
-  const myB=g.boards[g.me]||EMPTY,tB=g.boards[t]||EMPTY,tV=view(g,g.me,t);
-  let pv=null,bad=false;
-  if(placing&&hov>=0&&pieces.length<plist.length){const d=plist[pieces.length],cs=shape(d,hov,S.horiz,N);pv=cs||[hov];bad=!fits(pieces,cs,d.kind)}
-  for(const b of['bMe','bFoe']){$(b).classList.toggle('big',N>12);$(b).style.gridTemplateColumns=`repeat(${N+1},minmax(0,1fr))`}
-  if(hidden){$('bMe').innerHTML=$('bFoe').innerHTML=''}else{
-    $('bMe').innerHTML=boardHTML(N,{ships,shields:new Set(shieldsOf(pieces)),used:new Set(myB.shields),sunkNames:new Set(myB.sunk.map(s=>s.name)),marks:myB.marks,radar:myB.radar,pv,bad,wait:g.pending&&g.pending.target===g.me?new Set([g.pending.at]):null,last:g.phase==='play'?lastCells(g,g.me,g.me):null});
-    const w=S.weapon||'shot',aimC=act&&aim>=0?aimCells(g,w,aim):null;
-    const showShips=g.phase==='over'&&S.mode==='local'?shipsOf(S.ships[t]):tB.sunk;
-    $('bFoe').innerHTML=fighting?boardHTML(N,{ships:showShips,used:new Set(tB.shields),sunkNames:new Set(tB.sunk.map(s=>s.name)),marks:tV.marks,radar:tV.radar,dec:tV.dec,aim:aimC,wait:g.pending&&g.pending.target===t&&g.pending.by===g.me?new Set([g.pending.at]):null,last:lastCells(g,t,g.me)}):boardHTML(N,{ships:[],sunkNames:new Set(),marks:{},radar:{}});
+  const L=fighting&&g.me>=0?g.left(g.me):null;if(!S.weapon||L&&!(L[S.weapon]>0))S.weapon='shot';
+  if(S.aim==null||!act||S.aim>=0&&!aimable(g,t,S.weapon,S.aim))S.aim=-1;
+  $('gameV').className=`${g.phase==='setup'?'placing':g.phase}${act?' armed':''}`;
+  $('pFoe').classList.toggle('on',S.tab==='foe');$('pMe').classList.toggle('on',S.tab==='me');
+  const none={marks:{},radar:{},sunk:[],shields:[]},myB=g.boards[g.me]||none,tB=g.boards[t]||none,tV=fighting?view(g,g.me,t):none;
+  const names=b=>new Set(b.sunk.map(s=>s.name)),pieces=g.pieces||[],usedMine=new Set(myB.shields);
+  if(hidden){drawBoard($('bMe'),N,{});drawBoard($('bFoe'),N,{})}
+  else{
+    drawMine(g,myB,names(myB),usedMine);
+    drawBoard($('bFoe'),N,fighting?{ships:g.phase==='over'&&m==='local'?shipsOf(S.ships[t]):tB.sunk,sunk:names(tB),used:tB.shields,marks:tV.marks,radar:tV.radar,dec:tV.dec,wait:g.pending&&g.pending.by===g.me&&g.pending.target===t?g.pending.at:null,last:S.flash&&S.flash.cells?new Set(S.flash.cells):act?null:lastCells(g,t),aim:S.aim>=0?aimCells(g,S.weapon,S.aim):null}:{});
   }
-  const pip=(len,hit,cls)=>`<i class="${cls||''}">${Array.from({length:len},(_,j)=>`<span class="${j<hit?'x':''}"></span>`).join('')}</i>`;
-  const usedMine=new Set(myB.shields),nSh=shieldsOf(pieces).length;
-  $('fMe').innerHTML=hidden?'':defs.map((d,k)=>{const s=ships.find(x=>x.name===d.name),hit=s?s.cells.filter(j=>myB.marks[j]===2).length:0,gone=s&&hit===d.len;
-    return `<li class="${gone?'gone':''} ${placing&&k===pieces.length?'now':''}">${pip(d.len,hit,d.kind==='fleet'?'boats':'')}${esc(d.name)}</li>`}).join('')+
-    (g.cfg.shields?`<li class="${placing&&pieces.length>=defs.length?'now':''}">${pip(g.cfg.shields,0,'sh')}Shields ${placing?`${nSh} of ${g.cfg.shields} placed`:`${g.cfg.shields-usedMine.size} left`}</li>`:'');
-  $('fFoe').innerHTML=fighting&&!hidden?defs.map(d=>{const gone=tB.sunk.some(s=>s.name===d.name);return `<li class="${gone?'gone':''}">${pip(d.len,gone?d.len:0,d.kind==='fleet'?'boats':'')}${esc(d.name)}</li>`}).join(''):'';
-  $('setupTools').hidden=!placing;$('ready').disabled=pieces.length<plist.length;$('undo').disabled=!pieces.length;
-  const afloat=p=>{const b=g.boards[p]||EMPTY;return defs.length-b.sunk.length};
-  $('meT').textContent=S.mode==='local'?`${g.names[g.me]}'s fleet`:'Your fleet';
-  $('meSub').textContent=placing?`${pieces.length} of ${plist.length} placed`:`${afloat(g.me)} of ${defs.length} afloat`;
-  $('foeT').textContent=fighting?`${g.names[t]}'s waters`:'Enemy waters';
-  $('foeSub').textContent=fighting?`${afloat(t)} of ${defs.length} afloat`:'Hidden';
-  const others=g.names.map((n,p)=>p).filter(p=>p!==g.me);
-  $('tabs').hidden=!fighting||others.length<2||hidden;
-  $('tabs').innerHTML=others.map(p=>`<button data-t="${p}" aria-pressed="${p===t}" class="${g.out.has(p)?'out':''}"${g.out.has(p)&&g.phase==='play'?' disabled':''}>${esc(g.names[p])}</button>`).join('');
-  const L=g.phase==='play'&&g.me>=0?g.left(g.me):null;if(L&&!(L[S.weapon]>0))S.weapon='shot';
-  $('weap').hidden=!L||hidden||g.out.has(g.me);
-  if(L)$('weap').innerHTML=WEAP.filter(([k])=>k!=='wide'||L.wide>0||g.cfg.boost).filter(([k])=>k!=='spy'||g.cfg.vis==='spy').map(([k,n])=>`<button data-w="${k}" class="${k==='spy'?'free':''}" aria-pressed="${(S.weapon||'shot')===k}"${L[k]>0?'':' disabled'}>${n}${k==='shot'?'':`<small>×${L[k]}</small>`}</button>`).join('');
-  const host=S.mode==='online'&&S.seat===0,lr=g.lobbyReady||[];
-  $('invite').hidden=!(S.mode==='online'&&O.s[0]&&!O.s[0].started);
-  $('startOnline').hidden=!(host&&g.phase==='lobby');$('startOnline').disabled=!(lr.length>=2&&lr.every(Boolean));
-  $('endTurn').hidden=!(S.mode==='local'&&S.fired&&g.phase==='play');
-  const st=$('status'),who=esc(g.names[g.me]),tg=esc(g.names[t]);
-  if(hidden)st.textContent='Pass the device.';
-  else if(placing){const n=pieces.length,d=plist[n];st.innerHTML=(S.mode==='local'?who+': ':'')+(n<plist.length?(d.kind==='shield'?`place <b>${esc(d.name)}</b> of ${g.cfg.shields} on any square of your board. It blocks one strike.`:`place your <b>${esc(d.name)}</b> (${d.kind==='fleet'?'4 boats in a zigzag':d.len+' squares'}, ${S.horiz?'across':'down'}). Tap your grid.`):'fleet ready. Press <b>Ready</b>.')}
-  else if(g.phase==='lobby'){const n=lr.length,r=lr.filter(Boolean).length;st.innerHTML=host?(n<2?`Share code <b>${esc(S.code)}</b> so others can join.`:r<n?`Waiting for captains to place their fleets (${r} of ${n} ready)…`:'Everyone is ready. Press <b>Start battle</b>.'):`Waiting for the host to start the battle (${r} of ${n} ready)…`}
-  else if(g.phase==='play'){const cn=esc(g.names[g.cur]),wsel=S.weapon==='spy'?`Tap ${tg}'s waters to <b>spy</b> (free, your turn continues).`:`<b>Fire</b> at ${tg}'s waters.`;
-    if(S.mode==='local')st.innerHTML=S.fired?`${esc(S.lastMsg||'')} Press <b>End turn</b>.`:`${who}, your turn. ${wsel}`;
-    else if(g.me<0)st.textContent='This game started without you.';
-    else if(g.pending)st.innerHTML=g.pending.by===g.me||g.pending.target===g.me?`Waiting for ${esc(g.names[g.pending.target])}'s device to report the result…`:`${esc(g.names[g.pending.by])} is attacking ${esc(g.names[g.pending.target])}…`;
-    else if(g.out.has(g.me))st.innerHTML=`Your fleet is sunk. ${cn} is taking aim…`;
-    else st.innerHTML=act?`Your turn. ${wsel}`:`${cn} is taking aim…`}
-  else st.innerHTML=`<b>${esc(g.names[g.winner])} wins!</b>`;
-  const lg=hidden?[]:logFor(g,g.me);
-  $('log').innerHTML=lg.map(e=>`<li class="${e.c}">${esc(e.t)}</li>`).join('')||'<li>No shots fired yet.</li>';
-  const intel=g.me>=0&&!hidden?g.know[g.me].intel:[];$('intelBox').hidden=!intel.length;$('intel').innerHTML=[...intel].reverse().map(x=>`<li>${esc(x)}</li>`).join('');
-  $('roster').innerHTML=g.names.map((n,p)=>{const tag=g.phase==='lobby'?(lr[p]?'Ready':'Placing ships'):g.phase==='setup'?(S.mode==='local'?(p<S.p?'Ready':p===S.p?'Placing ships':'Waiting'):''):g.out.has(p)?'Sunk':`${afloat(p)} afloat`;
-    return `<li class="${g.phase==='play'&&p===g.cur?'cur':''} ${g.out.has(p)?'out':''}"><span>${esc(n)}${p===g.me&&S.mode==='online'?' (you)':''}</span><span>${tag}</span></li>`}).join('');
-  $('info').textContent=cfgSummary(g.cfg);
-  $('quit').textContent=g.phase==='over'?'Main menu':'Leave game';
+  put($('pMe').lastElementChild,hidden?'':strip(defs,d=>{const s=pieces.find(p=>p.name===d.name);return s?s.cells.filter(j=>myB.marks[j]===2).length:0},names(myB),(g.cfg.shields||0)-usedMine.size));
+  put($('pFoe').lastElementChild,fighting&&!hidden?strip(defs,()=>0,names(tB),0):'');
+  $('pMe').firstElementChild.textContent='My fleet';$('pFoe').firstElementChild.textContent=g.names[t]||'';
+  // board switcher, or the game code while waiting for players
+  const afloat=p=>defs.length-(g.boards[p]||none).sunk.length,left=p=>g.out.has(p)?'sunk':`${afloat(p)} ship${afloat(p)===1?'':'s'} left`;
+  const foes=g.names.map((_,p)=>p).filter(p=>p!==g.me);
+  $('tabs').hidden=!fighting;$('tabs').className=foes.length===1?'duo':'';
+  put($('tabs'),foes.map(p=>`<button class="foe${g.out.has(p)?' out':''}" data-t="${p}" aria-pressed="${S.tab==='foe'&&p===t}"${g.out.has(p)&&g.phase==='play'?' disabled':''}><span>${esc(g.names[p])}</span><small>${left(p)}</small></button>`).join('')+(g.me<0?'':`<button class="own" data-t="me" aria-pressed="${S.tab==='me'}"><span>My fleet</span><small>${left(g.me)}</small></button>`));
+  $('codeRow').hidden=!(m==='online'&&!fighting);if(m==='online')$('codeV').textContent=S.code;
+  drawMsg(g,act,t);drawTools(g,act,t,L);drawPop(g);
   cover(g);keep(g);
 }
-function cover(g){
-  const c=$('cover'),b2=$('covB2');b2.hidden=true;let on=false,t='',p='',b='';
-  if(S.mode==='local'&&S.cover&&g.phase!=='over'){on=true;const n=g.names[g.me];
-    t=`Pass to ${n}`;
-    if(g.phase==='setup')p=`${n}, place your fleet. Everyone else, no peeking!`;
-    else{const since=[];for(const e of logFor(g,g.me)){if(e.by===g.me&&!e.pub)break;since.push(e.t)}p=since.length?since.slice(0,6).reverse().join('\n'):(S.lastMsg||'')}
-    b=g.phase==='setup'?`I'm ${n}, show my board`:`I'm ${n}, take my turn`}
-  if(g.phase==='over'&&!S.seen){on=true;b2.hidden=false;b='See the boards';const w=g.names[g.winner];
-    t=S.mode==='online'&&g.winner===g.me?'Victory':`${w} wins`;
-    p=`${w} is the last captain afloat after ${g.turns[g.winner]} turns.`}
-  c.classList.toggle('on',on);if(on){$('covT').textContent=t;$('covP').textContent=p;$('covB').textContent=b}
+function drawMine(g,myB,sunk,used){
+  const pieces=g.pieces||[],sh=pieces.filter(s=>s.kind==='shield'&&!used.has(s.cells[0]));
+  drawBoard($('bMe'),g.cfg.size,{ships:[...shipsOf(pieces),...sh],sunk,used:myB.shields,marks:myB.marks,last:g.phase==='play'?lastCells(g,g.me):null,lift:drag&&drag.moved?drag.piece.name:null,ghost:drag&&drag.moved?{...drag.piece,cells:drag.cells,bad:drag.bad}:null});
 }
+function drawMsg(g,act,t){
+  const cn=g.names[g.cur],lr=g.lobbyReady||[];let a='',b='',c='';clearTimeout(waitT);
+  if(S.mode==='local'&&S.cover&&g.phase!=='over')a='Pass the device';
+  else if(g.phase==='setup'){a=S.mode==='local'?`${g.names[g.me]}, set up your fleet`:'Set up your fleet';b='Drag to move. Tap to turn.'}
+  else if(g.phase==='lobby'){const w=g.names.filter((_,p)=>!lr[p]);
+    if(lr.length<2){a='Waiting for friends';b='Share the code so they can join.'}
+    else if(w.length){a=`Waiting for ${w[0]}`;b='Still setting up their fleet.'}
+    else if(S.seat===0){a='Everyone is ready!';b='Start when you like.';c='go'}
+    else{a='You\'re ready';b=`Waiting for ${g.names[0]} to start.`}}
+  else if(g.phase==='over')a=`${g.names[g.winner]} wins!`;
+  else if(S.flash&&(S.mode==='local'||g.cur===g.me))a=S.mode==='local'?`${g.names[g.me]}'s turn`:'Your turn';
+  else if(g.me<0){a='You\'re too late';b='This game started without you.'}
+  else if(g.pending&&g.pending.by===g.me){a=`Fired at ${cellName(g.pending.at,g.cfg.size)}`;const k=g.actions.length;if(S.waitK!==k){S.waitK=k;S.waitAt=Date.now()}
+    const late=Date.now()-S.waitAt>6000;b=late?`${g.names[g.pending.target]} needs to have the game open to answer.`:`Waiting for ${g.names[g.pending.target]}…`;if(!late)waitT=setTimeout(render,6100)}
+  else if(act){a=S.mode==='local'?`${g.names[g.me]}, your turn`:'Your turn';b=HINT[S.weapon];c='go'}
+  else{a=`${cn}'s turn`;b=g.out.has(g.me)?'Your fleet is sunk, but you can watch.':S.mode==='local'?'':'Hold tight.'}
+  const el=$('msg');el.className=c;put(el,`<b>${esc(a)}</b>${b?`<span>${esc(b)}</span>`:''}`);
+}
+const VERB={shot:'Fire at',torpedo:'Torpedo',bomb:'Bomb',radar:'Scan',wide:'Scan',spy:'Spy on'};
+function drawTools(g,act,t,L){
+  const w=$('weap'),b=$('act'),lr=g.lobbyReady||[];let h='',txt='',on=true;
+  if(g.phase==='setup'){h=`<button class="wide" data-shuffle>${svg('<path d="M3 7h4l9 10h5M3 17h4l3-3.300M13 10.300L16 7h5M18 4l3 3-3 3M18 14l3 3-3 3"/>')}Shuffle</button>`;txt='Ready'}
+  else if(g.phase==='lobby'){h=g.names.map((n,p)=>`<div class="chip"><b>${esc(n)}</b>${lr[p]?'Ready':'Setting up'}</div>`).join('');on=S.seat===0&&lr.length>1&&lr.every(Boolean);txt=S.seat===0?'Start battle':'Waiting to start'}
+  else if(g.phase==='over')txt='Main menu';
+  else{
+    const ks=L&&!g.out.has(g.me)?WEAP.map(x=>x[0]).filter(k=>k==='shot'||(k==='wide'?L.wide>0:k==='spy'?g.cfg.vis==='spy':L[k]>0||g.cfg[k]>0)):[];
+    if(ks.length>1)h=ks.map(k=>`<button data-w="${k}" aria-pressed="${act&&S.weapon===k}"${act&&L[k]>0?'':' disabled'}>${ICON[k]}${LABEL[k]}${k==='shot'?'':`<em>${L[k]}</em>`}</button>`).join('');
+    if(act&&S.tab==='me'&&!matchMedia('(min-width:900px)').matches)txt=`Aim at ${g.names[t]}`;
+    else if(act&&S.aim>=0)txt=`${VERB[S.weapon]} ${cellName(S.aim,g.cfg.size)}`;
+    else{on=false;txt=S.flash?'…':act?'Tap a square to aim':g.me<0?'Watching':g.pending&&g.pending.by===g.me?'Waiting for the result…':`Waiting for ${g.names[g.cur]}…`}
+  }
+  put(w,h);b.textContent=txt;b.disabled=!on;
+}
+function cover(g){
+  let on=false,t='',p=[],b='';const over=g.phase==='over';
+  if(S.mode==='local'&&S.cover&&!over){on=true;const n=g.names[g.me];t=`Pass to ${n}`;b=`I'm ${n}`;
+    if(g.phase==='setup')p=['Set up your fleet. No peeking!'];
+    else{const A=g.actions;for(let k=A.length-1;k>=0&&A[k].by!==g.me;k--){if(A[k].target===g.me&&A[k].type!=='spy')p.unshift(describe(g,k,g.me).line);else if(A[k].res&&A[k].res.lost)p.unshift(`${g.names[A[k].target]} is out!`)}
+      if(!A.length)p=['All fleets are ready. You go first!']}}
+  if(over&&!S.seen&&!S.flash){on=true;b='See the boards';const w=g.names[g.winner];t=S.mode==='online'&&g.winner===g.me?'You win!':`${w} wins!`;p=[`Last fleet afloat after ${g.turns[g.winner]} turns.`]}
+  $('cover').hidden=!on;$('covB2').hidden=!over;if(on){$('covT').textContent=t;put($('covP'),p.map(x=>`<li>${esc(x)}</li>`).join(''));$('covB').textContent=b}
+}
+function showLog(){const g=inGame()&&game();if(!g)return;
+  put($('log'),(S.mode==='local'&&S.cover?[]:logFor(g,g.me)).map(e=>`<li class="${e.c}">${esc(e.t)}</li>`).join('')||'<li>No shots fired yet.</li>')}
 
-/* ---------- placing ---------- */
+/* ---------- placing: drag to move, tap to turn ---------- */
+// a Shield always sits on a ship, and travels with it
+function setCells(piece,cells){const old=piece.cells;for(const s of myPieces())if(s!==piece&&s.kind==='shield'&&old.includes(s.cells[0]))s.cells=[cells[old.indexOf(s.cells[0])]];piece.cells=cells}
 const placingNow=()=>S.mode==='local'?S.phase==='setup'&&!S.cover:S.mode==='online'&&!S.ready&&!!O.s[0];
 const myPieces=()=>S.mode==='local'?S.ships[S.p]:S.ships;
-const curCfg=()=>S.mode==='local'?S.cfg:(O.s[0]&&O.s[0].cfg);
-$('bMe').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!placingNow())return;const cfg=curCfg();if(!cfg)return;
-  const pc=myPieces(),pl=placeList(cfg);if(pc.length>=pl.length)return;const d=pl[pc.length],cs=shape(d,+b.dataset.i,S.horiz,cfg.size);
-  if(fits(pc,cs,d.kind)){pc.push({name:d.name,kind:d.kind,cells:cs});render()}});
-$('bMe').addEventListener('pointerover',e=>{const b=e.target.closest('button');if(!b||!placingNow()||e.pointerType==='touch')return;if(hov!==+b.dataset.i){hov=+b.dataset.i;render()}});
-$('bMe').addEventListener('pointerleave',()=>{if(hov>=0){hov=-1;render()}});
-$('rot').onclick=()=>{S.horiz=!S.horiz;render()};
-$('rnd').onclick=()=>{const cfg=curCfg();if(!cfg)return;const f=randomFleet(cfg);if(S.mode==='local')S.ships[S.p]=f;else S.ships=f;render()};
-$('undo').onclick=()=>{myPieces().pop();render()};
-addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&$('setD').classList.contains('on'))return closeSet();
-  if(e.target.closest('input,select'))return;
-  if((e.key==='r'||e.key==='R')&&placingNow()){S.horiz=!S.horiz;render()}});
-$('ready').onclick=()=>{const cfg=curCfg();if(!cfg||myPieces().length<placeList(cfg).length)return;hov=-1;
-  if(S.mode==='local'){if(S.p<S.names.length-1){S.p++;S.cover=true}else{S.phase='play';S.cover=true;S.lastMsg='All fleets are in position. Battle stations!'}render()}
-  else onlineReady()};
+const rc=(i,N)=>[i/N|0,i%N];
+function cellAt(e){const b=$('bMe').getBoundingClientRect(),N=curCfg().size,s=(b.width-21)/N,f=v=>Math.max(0,Math.min(N-1,Math.floor(v/s)));return [f(e.clientY-b.top-17),f(e.clientX-b.left-17)]}
+function pieceAt(r,c,N){const p=myPieces(),find=i=>p.find(s=>s.kind==='shield'&&s.cells[0]===i)||p.find(s=>s.cells.includes(i));let s=find(r*N+c);if(!s)for(const j of orth(r*N+c,N))if(s=find(j))break;return s}
+function nearest(piece,h,r,c,N,max){
+  const others=myPieces().filter(p=>p!==piece),def={kind:piece.kind,len:piece.cells.length};let best=null,bd=max;
+  for(let i=0;i<N*N;i++){const[a,b]=rc(i,N),d=Math.hypot(a-r,b-c);if(d<bd){const cs=shape(def,i,h,N);if(fits(others,cs,piece.kind)&&(piece.kind!=='shield'||at(shipsOf(others),i))){best=cs;bd=d}}}
+  return best}
+const across=(s,N)=>s.kind==='fleet'?s.cells[1]-s.cells[0]===N+2:s.cells[1]-s.cells[0]===1;
+$('bMe').addEventListener('pointerdown',e=>{if(!placingNow()||e.button)return;const N=curCfg().size,[r,c]=cellAt(e),piece=pieceAt(r,c,N);if(!piece)return;
+  const[a,b]=rc(piece.cells[0],N);drag={piece,r,c,dr:r-a,dc:c-b,moved:false,cells:piece.cells,bad:false};$('bMe').setPointerCapture(e.pointerId)});
+$('bMe').addEventListener('pointermove',e=>{if(!drag)return;const N=curCfg().size,[r,c]=cellAt(e);if(!drag.moved&&r===drag.r&&c===drag.c)return;
+  const P=drag.piece.cells.map(i=>rc(i,N)),[a0,b0]=P[0],mr=Math.max(...P.map(p=>p[0]))-a0,mc=Math.max(...P.map(p=>p[1]))-b0;
+  drag.moved=true;drag.a=Math.max(0,Math.min(N-1-mr,r-drag.dr));drag.b=Math.max(0,Math.min(N-1-mc,c-drag.dc));
+  drag.cells=P.map(([x,y])=>(x-a0+drag.a)*N+y-b0+drag.b);drag.bad=!fits(myPieces().filter(p=>p!==drag.piece),drag.cells,drag.piece.kind)||drag.piece.kind==='shield'&&!at(shipsOf(myPieces()),drag.cells[0]);
+  const g=game();drawMine(g,{marks:{},radar:{},shields:[]},new Set(),new Set())});
+function turnPiece(piece,N){if(piece.kind==='shield')return;const[a,b]=rc(piece.cells[0],N),cs=nearest(piece,!across(piece,N),a,b,N,99);if(cs)setCells(piece,cs)}
+$('bMe').addEventListener('pointerup',()=>{if(!drag)return;const d=drag,N=curCfg().size;drag=null;
+  if(!d.moved)turnPiece(d.piece,N);else{const cs=nearest(d.piece,across(d.piece,N),d.a,d.b,N,d.piece.kind==='shield'?99:2.9);if(cs)setCells(d.piece,cs)}
+  render()});
+$('bMe').addEventListener('pointercancel',()=>{drag=null;render()});
+$('bMe').addEventListener('keydown',e=>{const b=e.target.closest('button');if(!b||!placingNow()||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const N=curCfg().size,p=pieceAt(...rc(+b.dataset.i,N),N);if(p){turnPiece(p,N);render()}});
 
-/* ---------- attacking ---------- */
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.target=+b.dataset.t;aim=-1;render()}});
-$('weap').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.weapon=b.dataset.w;render()}});
-$('bFoe').addEventListener('pointerover',e=>{const b=e.target.closest('button');if(!b||e.pointerType==='touch')return;if(aim!==+b.dataset.i){aim=+b.dataset.i;render()}});
-$('bFoe').addEventListener('pointerleave',()=>{if(aim>=0){aim=-1;render()}});
-$('bFoe').addEventListener('click',e=>{const b=e.target.closest('button');if(b)attack(+b.dataset.i)});
+/* ---------- playing ---------- */
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const v=b.dataset.t;
+  if(S.flash)return;
+  if(v==='me')S.tab='me';else{S.tab='foe';if(S.target!==+v){S.target=+v;S.aim=-1}}render()});
+$('weap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if('shuffle' in b.dataset){const f=randomFleet(curCfg());if(S.mode==='local')S.ships[S.p]=f;else S.ships=f}
+  else{S.weapon=b.dataset.w;S.tab='foe'}render()});
+$('bFoe').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=game(),i=+b.dataset.i;if(!g||!canAct(g)||!aimable(g,pickTarget(g),S.weapon,i))return;
+  if(S.aim===i)return attack(i);S.aim=i;render()});
+const hover=i=>{const g=i>=0&&game(),on=new Set(g&&canAct(g)?aimCells(g,S.weapon,i):[]);for(const b of $('bFoe').querySelectorAll('button'))b.classList.toggle('hov',on.has(+b.dataset.i))};
+$('bFoe').addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target.closest('button');if(b)hover(+b.dataset.i)});
+$('bFoe').addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')hover(-1)});
 function attack(i){
   const g=game();if(!g||!canAct(g))return;const t=pickTarget(g),w=S.weapon||'shot',L=g.left(g.me);
-  if(!(L[w]>0)||g.out.has(t)||t===g.me)return;
-  const seen=view(g,g.me,t).marks;if((w==='shot'||w==='torpedo')&&seen[i])return;
-  if(w==='spy'){
-    if(S.mode==='local')S.actions.push({by:g.me,target:t,type:'spy',at:i,res:{}});
-    else{const m=mySeatCopy();m.actions=[...(m.actions||[]),{t:g.actions.length,target:t,type:'spy',at:i}];O.s[S.seat]=m;save(m)}
-    S.weapon='shot';render();return}
-  if(S.mode==='local'){
-    const res=resolve(S.ships[t],S.cfg.size,g.boards[t].marks,w,i,g.boards[t].shields);S.actions.push({by:g.me,target:t,type:w,at:i,res});
-    const g2=replay(S.names,S.actions,S.cfg),mine=[];for(const e of g2.log){mine.push(e.t);if(e.by===g.me&&!e.pub&&!e.priv)break}
-    S.lastMsg=mine.reverse().join(' ');
-    if(g2.winner!=null){S.seen=false;S.fired=false;render();return}
-    S.fired=true;render();$('endTurn').focus({preventScroll:true});
-  }else{
-    const m=mySeatCopy();m.actions=[...(m.actions||[]),{t:g.actions.length,target:t,type:w,at:i}];O.s[S.seat]=m;save(m);render();
-  }
+  if(!(L[w]>0)||g.out.has(t)||t===g.me||!aimable(g,t,w,i))return;
+  S.aim=-1;
+  if(S.mode==='local')S.actions.push({by:g.me,target:t,type:w,at:i,res:w==='spy'?{}:resolve(S.ships[t],S.cfg.size,g.boards[t].marks,w,i,g.boards[t].shields)});
+  else{const m=mySeatCopy();m.actions=[...(m.actions||[]),{t:g.actions.length,target:t,type:w,at:i}];save(m)}
+  if(w==='spy'){const n=game().log[0].seen;S.weapon='shot';S.flash={t:n?`${n} hit${n===1?'':'s'} spotted!`:'Nothing to see',s:n?'They are marked in red on the board.':`No recent hits on ${g.names[t]} there.`,c:'',cells:aimCells(g,'spy',i),next:'Now take my shot'}}
+  else if(S.mode==='local'){S.fired=true;if(game().winner!=null){S.seen=false;S.fired=false}}
+  render();
 }
-$('endTurn').onclick=()=>{if(!S.fired)return;S.fired=false;S.cover=true;S.target=null;S.weapon='shot';aim=-1;render()};
-$('covB').onclick=()=>{if(S.mode==='local'&&S.cover&&game().phase!=='over'){S.cover=false;render();return}S.seen=true;render()};
+$('act').onclick=()=>{
+  const g=game();if(!g)return;
+  if(g.phase==='setup'){
+    if(S.mode==='online')return onlineReady();
+    if(S.p<S.names.length-1)S.p++;else S.phase='play';S.cover=true;return render()}
+  if(g.phase==='lobby')return startBattle();
+  if(g.phase==='over')return goHome();
+  if(!canAct(g))return;
+  if(S.aim<0){S.tab='foe';return render()}
+  attack(S.aim)};
+$('covB').onclick=()=>{if(S.mode==='local'&&S.cover&&game().phase!=='over'){S.cover=false;S.tab=S.phase==='setup'?'me':'foe'}else S.seen=true;render()};
 $('covB2').onclick=()=>goHome();
-$('quit').onclick=()=>goHome();
+$('menu').onclick=()=>{$('quitNote').textContent=S.mode==='local'?'Your game is saved on this device, so you can carry on later.':`You can rejoin later with code ${S.code}.`;$('menuD').showModal()};
+$('quit').onclick=()=>{$('menuD').close();goHome()};
 
-/* ---------- local start ---------- */
-const showNames=()=>{const n=+$('np').value;[...$('names').children].forEach((d,k)=>d.hidden=k>=n)};
-$('np').addEventListener('change',showNames);
-$('localGo').onclick=()=>{readCfg();const n=+$('np').value,names=Array.from({length:n},(_,k)=>$('n'+(k+1)).value.trim()||'Player '+(k+1));
-  S={mode:'local',cfg:{...CFG},names,ships:names.map(()=>[]),actions:[],phase:'setup',p:0,cover:true,horiz:true,seen:false,target:null,weapon:'shot'};render()};
-function goHome(){stopPolling();MINE=null;O={s:[],fleetLoaded:false};S={mode:'home'};if(location.hash)history.replaceState(null,'',location.pathname+location.search);render()}
+/* ---------- start screens ---------- */
+let NP=clamp(ls('bs-np'),2,6,2),NAMES_IN=[];try{NAMES_IN=JSON.parse(ls('bs-names')||'[]')}catch(e){}
+function showPlayers(){
+  $('np').innerHTML=[2,3,4,5,6].map(n=>`<button data-n="${n}" aria-pressed="${n===NP}">${n}</button>`).join('');
+  $('names').innerHTML=Array.from({length:NP},(_,k)=>`<input id="n${k+1}" maxlength="16" placeholder="Player ${k+1}" aria-label="Player ${k+1} name" autocomplete="off" value="${esc(NAMES_IN[k]||'')}">`).join('')}
+const readNames=()=>[...$('names').children].forEach((e,k)=>NAMES_IN[k]=e.value.trim());
+$('np').addEventListener('click',e=>{const n=+e.target.dataset.n;if(n){readNames();NP=n;showPlayers()}});
+$('goLocal').onclick=()=>{S={mode:'localSetup'};showPlayers();render();scrollTo(0,0)};
+$('goOnline').onclick=()=>{S={mode:'onlineSetup'};render();scrollTo(0,0)};
+$('localGo').onclick=()=>{readNames();ls('bs-np',NP);ls('bs-names',JSON.stringify(NAMES_IN));const names=Array.from({length:NP},(_,k)=>NAMES_IN[k]||'Player '+(k+1));
+  S={mode:'local',cfg:{...CFG},names,ships:names.map(()=>randomFleet(CFG)),actions:[],phase:'setup',p:0,cover:true};render()};
+function goHome(){stopPolling();clearTimeout(waitT);drag=null;MINE=null;O={s:[],fleetLoaded:false};S={mode:'home'};if(location.hash)history.replaceState(null,'',location.pathname+location.search);if(ONLINE)err('');render();scrollTo(0,0)}
 
 /* ---------- online ---------- */
 const API={url:'https://ykrrwntxqiivuumkjvmu.supabase.co',key:'sb_publishable_hnHK011JcpPdVBG9Z5Mj_Q_Bl3HsbWc'},ONLINE=!!API.url;
@@ -563,7 +678,7 @@ async function rpc(fn,body){
 const int=(v,a,b)=>clamp(v,a,b,a),objOf=v=>v&&typeof v==='object'?v:{},listOf=v=>Array.isArray(v)?v:[];
 function cleanCfg(c){c=objOf(c);const o={size:clamp(c.size,10,20,10),vis:['shared','hidden','spy'].includes(c.vis)?c.vis:'shared',hoard:Object.hasOwn(HOARD,c.hoard)?c.hoard:'none'};
   for(const[k,m]of[['torpedo',20],['bomb',20],['radar',20],['shields',5],['spy',10]])o[k]=int(c[k],0,m);
-  for(const k of Object.values(CHK))o[k]=!!c[k];return o}
+  for(const k of FLAGS)o[k]=!!c[k];return o}
 function cleanResult(r){r=objOf(r);const o={cells:{},sunk:listOf(r.sunk).map(s=>({name:String(objOf(s).name),kind:s&&s.kind==='fleet'?'fleet':'line',cells:listOf(objOf(s).cells).map(j=>int(j,0,399))})),boats:int(r.boats,0,400),hits:int(r.hits,0,400),lost:!!r.lost};
   for(const j in objOf(r.cells))if(/^\d{1,3}$/.test(j)&&+j<400)o.cells[j]=r.cells[j]===2?2:1;
   if(r.radar!=null)o.radar=int(r.radar,0,25);if(r.shield!=null)o.shield=int(r.shield,0,399);return o}
@@ -576,7 +691,7 @@ const blankSeat=n=>({name:n,ready:false,actions:[],results:{}});
 const myName=()=>{const n=$('myName').value.trim()||'Captain';ls('bs-name',n);return n};
 const netErr=()=>err('Could not reach the game server. Check your connection and try again.');
 $('create').onclick=async()=>{
-  readCfg();const n=myName();err('Creating your game…');$('create').disabled=true;
+  const n=myName();err('Creating your game…');$('create').disabled=true;
   try{await enter(await rpc('create',{p_key:KEY,p_data:{...blankSeat(n),cfg:{...CFG},started:false,players:[]}}))}catch(e){netErr()}
   $('create').disabled=false;
 };
@@ -591,7 +706,7 @@ $('join').onclick=async()=>{
 $('invite').onclick=async()=>{
   const url=location.origin+location.pathname+'#game-'+S.code.toLowerCase(),b=$('invite');
   if(navigator.share){try{await navigator.share({title:'Battleships',text:`Join my Battleships game. The code is ${S.code}.`,url})}catch(e){}return}
-  try{await navigator.clipboard.writeText(url);b.textContent='Link copied'}catch(e){b.textContent=url}
+  try{await navigator.clipboard.writeText(url);b.textContent='Link copied'}catch(e){b.textContent='Code: '+S.code}
   setTimeout(()=>b.textContent='Share invite',3000);
 };
 async function enter(code){
@@ -600,7 +715,7 @@ async function enter(code){
   if(!st){if(ls('bs-last')===code)ls('bs-last','');showSaved();return err('That game is no longer available.')}
   err('');ls('bs-last',code);history.replaceState(null,'','#game-'+code.toLowerCase());
   const f=st.fleet||{};
-  S={mode:'online',code,seat:st.seat,name:'',ships:f.ships||[],horiz:true,ready:!!f.ready,seen:false,target:null,weapon:'shot'};
+  S={mode:'online',code,seat:st.seat,name:'',ships:f.ships||[],ready:!!f.ready};
   O={s:[],fleetLoaded:true,version:0};MINE=null;applyState(st);startPolling();
 }
 function applyState(st){
@@ -633,6 +748,7 @@ function mySeatCopy(){return MINE?JSON.parse(JSON.stringify(MINE)):blankSeat(S.n
 function save(obj,fleet){MINE=obj;O.s[S.seat]=obj;queueSave(S.code,obj,fleet)}
 function onSeats(){
   if(S.mode!=='online')return;
+  if(!S.ready&&!S.ships.length&&O.s[0])S.ships=randomFleet(O.s[0].cfg);
   const g=game();
   // answer an attack aimed at me, using my private fleet and shields
   if(g&&g.pending&&g.pending.target===g.me&&O.fleetLoaded&&S.ready&&S.ships.length){
@@ -644,29 +760,31 @@ function onSeats(){
 function onlineReady(){
   S.ready=true;const m=mySeatCopy();m.ready=true;save(m,{ships:S.ships,ready:true});render();
 }
-$('startOnline').onclick=()=>{const g=game();if(!g||S.seat!==0||g.phase!=='lobby')return;
-  const m=mySeatCopy();m.started=true;m.players=g.seats.filter((s,p)=>g.lobbyReady[p]);O.s[0]=m;save(m);render()};
+function startBattle(){const g=game();if(!g||S.seat!==0||g.phase!=='lobby')return;
+  const m=mySeatCopy();m.started=true;m.players=g.seats.filter((s,p)=>g.lobbyReady[p]);save(m);render()}
 
 /* ---------- saved games ---------- */
-// a pass-and-play game survives the app being closed; an online one is rejoined by its code
+// a shared-device game survives the app being closed; an online one is rejoined by its code
 function keep(g){
-  if(S.mode==='local')ls('bs-local',g.phase==='over'?'':JSON.stringify(S));
+  if(S.mode==='local')ls('bs-local',g.phase==='over'?'':JSON.stringify({...S,flash:null,aim:-1}));
   else if(S.mode==='online'&&g.phase==='over'&&ls('bs-last')===S.code)ls('bs-last','');
 }
 function savedLocal(){try{const d=JSON.parse(ls('bs-local')||'null');return d&&d.mode==='local'?d:null}catch(e){return null}}
-function showSaved(){$('localRes').hidden=!savedLocal();const c=ls('bs-last');$('rejoin').hidden=!c||!ONLINE;$('rejoin').textContent='Rejoin '+c}
-$('localRes').onclick=()=>{const d=savedLocal();if(!d)return;S=d;S.cover=true;render()};
-$('rejoin').onclick=()=>enter(ls('bs-last'));
+function showSaved(){$('localRes').hidden=!savedLocal();const c=ls('bs-last');$('rejoin').hidden=!c||!ONLINE;$('rejoin').textContent='Rejoin game '+c}
+$('localRes').onclick=()=>{const d=savedLocal();if(!d)return;S=d;S.cover=true;const n=placeList(S.cfg).length;S.ships=S.ships.map(p=>p.length<n?randomFleet(S.cfg):p);render()};
+const rejoin=c=>{S={mode:'onlineSetup'};$('joinCode').value=c;render();enter(c)};
+$('rejoin').onclick=()=>rejoin(ls('bs-last'));
 
 /* ---------- boot ---------- */
 const hashCode=()=>((location.hash.match(/^#game-([a-z]{4})$/i)||[])[1]||'').toUpperCase();
-const prefill=()=>{const h=hashCode();if(h)$('joinCode').value=h};
-addEventListener('hashchange',()=>{if(S.mode==='home')prefill()});
-$('myName').value=ls('bs-name')||'';showNames();prefill();
+// an invite link opens straight on the join screen
+const invited=()=>{const h=hashCode();if(h&&S.mode!=='local'&&S.mode!=='online'){S={mode:'onlineSetup'};$('joinCode').value=h;render()}};
+addEventListener('hashchange',invited);
+$('myName').value=ls('bs-name')||'';
 if(!ONLINE){for(const id of['create','join'])$(id).disabled=true;err('Online play is not switched on yet.')}
 $('install').hidden=!(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone);
 render();
-if(ONLINE&&hashCode()&&hashCode()===ls('bs-last'))enter(hashCode());
+if(ONLINE&&hashCode()&&hashCode()===ls('bs-last'))rejoin(hashCode());else invited();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
