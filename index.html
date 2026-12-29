@@ -19,7 +19,9 @@
   --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--sea);color:#fff;font:16px/1.4 Saira,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+body{margin:0;background:#0b4467;color:#fff;font:16px/1.4 Saira,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+body::before{content:'';position:fixed;inset:-360px 0 0 -360px;z-index:-1;background:linear-gradient(rgba(4,34,54,.6),rgba(3,26,42,.78)),url(img/sea.jpg) 0 0/360px;animation:drift 60s linear infinite}
+@keyframes drift{to{transform:translate(360px,360px)}}
 h1,h2,h3,p{margin:0}
 h1,h2{font-family:'Saira Stencil One',Saira,sans-serif;font-weight:400;line-height:1.05}
 button,input,select{font:600 16px Saira,sans-serif;color:inherit}
@@ -35,7 +37,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 /* start screens */
 #homeV,#localV,#onlineV{min-height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:0 calc(20px + var(--r)) calc(16px + var(--b)) calc(20px + var(--l))}
 #homeV svg{display:block;flex:1 1 200px;min-height:170px;max-height:360px;width:calc(100% + 40px);margin:0 -20px}
-#homeV h1{font-size:clamp(44px,13vw,66px);text-align:center;margin:20px 0 6px}
+.bob{animation:bob 5s ease-in-out infinite alternate;transform-origin:200px 240px}@keyframes bob{from{transform:rotate(-1.200deg) translateY(2px)}to{transform:rotate(1.200deg) translateY(-3px)}}
+.roll{animation:roll 5s linear infinite}.roll.back{animation:rollb 7s linear infinite reverse}@keyframes roll{to{transform:translateX(80px)}}@keyframes rollb{to{transform:translateX(100px)}}
+#homeV h1{text-shadow:0 3px 0 rgba(0,0,0,.35);font-size:clamp(44px,13vw,66px);text-align:center;margin:20px 0 6px}
 #homeV>p{text-align:center;font-size:17px;margin:0 0 20px}
 .stack{display:grid;gap:12px}
 .two{display:flex;justify-content:center;gap:18px;margin-top:10px}
@@ -59,13 +63,13 @@ input,select{width:100%;min-height:48px;padding:0 14px;border-radius:10px;border
 #gameV{position:fixed;inset:0;height:100dvh;display:grid;grid-template:"top" 62px "tabs" 44px "panes" minmax(0,1fr) "weap" 60px "act" 54px/minmax(0,1fr);gap:8px;
   padding:calc(8px + var(--t)) calc(12px + var(--r)) calc(10px + var(--b)) calc(12px + var(--l))}
 #top{grid-area:top;display:flex;align-items:center;gap:10px}
-#msg{flex:1;height:62px;display:flex;flex-direction:column;justify-content:center;border-radius:12px;padding:0 14px;background:rgba(255,255,255,.1)}
+#msg{text-shadow:0 1px 2px rgba(0,0,0,.35);flex:1;height:62px;display:flex;flex-direction:column;justify-content:center;border-radius:12px;padding:0 14px;background:rgba(3,28,45,.6)}
 #msg b{font-size:21px;line-height:1.15;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #msg span{font-size:14.5px;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-#msg.go{background:#fff;color:var(--ink)}
+#msg.go{background:#fff;color:var(--ink);text-shadow:none}
 #msg.hit{background:var(--red)}
 #tabs{grid-area:tabs;display:flex;gap:6px}
-#tabs button{flex:1;border:0;border-radius:10px;background:rgba(0,0,0,.2);color:#fff;padding:0 6px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:4px solid transparent}
+#tabs button{flex:1;border:0;border-radius:10px;background:rgba(3,28,45,.6);color:#fff;padding:0 6px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:4px solid transparent}
 #tabs button span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tabs button small{font-weight:400;font-size:12.5px}
 #tabs button.foe[aria-pressed=true]{background:rgba(255,255,255,.18);border-color:var(--red)}
@@ -78,51 +82,97 @@ input,select{width:100%;min-height:48px;padding:0 14px;border-radius:10px;border
 .pane{grid-area:1/1;display:grid;grid-template-rows:minmax(0,1fr) 24px;gap:6px;visibility:hidden}
 .pane.on{visibility:visible}
 .pane h3{display:none}
-.fit{container-type:size;display:grid;place-items:center;position:relative}
+.fit{container-type:size;display:grid;place-items:center;position:relative}.fit>*{grid-area:1/1}
 .board{--g:17px;position:relative;width:min(100cqw,100cqh);height:min(100cqw,100cqh);display:grid;grid-template:var(--g) repeat(var(--n),minmax(0,1fr))/var(--g) repeat(var(--n),minmax(0,1fr));
-  background:linear-gradient(160deg,#2379a9,var(--water));border-radius:12px;padding:0 4px 4px 0;box-shadow:0 0 0 3px var(--steel);-webkit-user-select:none;user-select:none}
-#bFoe{box-shadow:0 0 0 3px var(--red)}
+  border-radius:12px;padding:0 4px 4px 0;-webkit-user-select:none;user-select:none}
+#bFoe,#bMe{isolation:isolate;box-shadow:0 0 0 3px var(--steel),0 0 0 5px rgba(3,28,45,.7),0 10px 24px rgba(0,0,0,.35)}
+.sea{width:min(100cqw,100cqh);height:min(100cqw,100cqh);border-radius:12px;overflow:hidden;position:relative}
+.sea::before{content:'';position:absolute;inset:-300px 0 0 -300px;background:url(img/sea.jpg) 0 0/300px;animation:swell 26s linear infinite}
+.sea::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(120,220,240,.12),rgba(2,24,40,.42))}
+@keyframes swell{to{transform:translate(300px,300px)}}
+#bFoe{box-shadow:0 0 0 3px var(--red),0 0 0 5px rgba(3,28,45,.7),0 10px 24px rgba(0,0,0,.35)}
 .board .lab{display:grid;place-items:center;font-size:11px;font-weight:600;color:rgba(255,255,255,.85)}
 .board.tiny .lab{font-size:9px}
 .board button{border:0;padding:0;margin:0;border-radius:0;background:transparent;position:relative;z-index:2;box-shadow:inset 0 0 0 .5px var(--line);cursor:default}
 .board button:focus-visible{outline-offset:-2px}
-.armed #bFoe button{cursor:crosshair}
-.placing #bMe{touch-action:none}.placing #bMe button{cursor:grab;touch-action:none}
-.ship{z-index:1;margin:6%;border-radius:999px;background:linear-gradient(160deg,#dfe5e8,#8d9aa2);position:relative;box-shadow:0 2px 3px rgba(0,0,0,.35)}
-.ship.h{margin:calc(9%/var(--len)) calc(6%/var(--len))}
-.ship::after{content:'';position:absolute;inset:32% 22%;border-radius:4px;background:#6c7a83;box-shadow:inset 0 2px 0 rgba(255,255,255,.3)}
-.ship.v::after{inset:22% 32%}.ship.boat::after{inset:34%;border-radius:50%}
-.ship.sunk{background:linear-gradient(160deg,#5b666c,#333d42)}.ship.sunk::after{background:#252d31}
+.armed #bFoe{touch-action:none;cursor:none}.armed.lining #bFoe{cursor:pointer}
+.placing #bMe{touch-action:none;cursor:grab}.placing #bMe:active{cursor:grabbing}.placing #bMe *,.armed #bFoe *{pointer-events:none}
+.ship{z-index:1;position:relative;filter:drop-shadow(0 3px 2px rgba(0,20,35,.55))}
+.ship svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ship.sunk{filter:brightness(.42) saturate(.5);opacity:.85}
 .ship.lift{opacity:.3}
-.ship.ghost{z-index:3;box-shadow:0 6px 12px rgba(0,0,0,.5)}.ship.ghost.bad{background:#ff7a7d}
-.sh{z-index:1;margin:8%;border:3px solid var(--gold);border-radius:7px 7px 50% 50%;background:rgba(255,216,74,.25)}
+.ship.ghost{z-index:3;filter:drop-shadow(0 9px 6px rgba(0,20,35,.6))}.ship.ghost.bad .hull{fill:#ff6b6e}
+.sh{z-index:1;margin:8%;border:3px solid var(--gold);border-radius:7px 7px 50% 50%;background:rgba(255,216,74,.35);box-shadow:0 0 8px rgba(255,216,74,.7)}
 .sh.used{border-style:dashed;opacity:.7}.sh.lift{opacity:.3}.sh.ghost{z-index:3;opacity:1}
 .board .hit::after,.board .miss::after,.board .wait::after{content:'';position:absolute;inset:23%;border-radius:50%}
-.board .hit::after{background:radial-gradient(circle at 35% 30%,#ffb3b4,var(--red) 50%,#8d0f13);box-shadow:0 0 0 2px #fff}
-.board .miss::after{inset:33%;background:#fff;opacity:.92}
+.board .hit::after{inset:0;border-radius:0;background:var(--boom) center/100% no-repeat}
+.board .miss::after{inset:14%;background:radial-gradient(circle,#fff 0 22%,rgba(255,255,255,.15) 24% 42%,rgba(255,255,255,.75) 46% 56%,transparent 60%)}
+.board .new::after{animation:land .35s var(--impact) both}
+@keyframes land{0%{transform:scale(0);opacity:0}60%{transform:scale(1.35);opacity:1}100%{transform:none}}
 .board .wait::after{border:3px dashed #fff;animation:spin 2s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
-.board button[data-r]::before{content:attr(data-r);position:absolute;inset:7%;display:grid;place-items:center;font-weight:700;font-size:min(17px,3.6cqw);color:#06301b;background:var(--radar);border-radius:50%;z-index:1}
-.board button.dec::before{background:transparent;color:var(--radar);box-shadow:inset 0 0 0 2px var(--radar)}
-.board .last{box-shadow:inset 0 0 0 2px #fff}
-.board .hov{background:rgba(255,255,255,.18)}
-.board .aim{background:rgba(255,216,74,.4);box-shadow:inset 0 0 0 1.5px var(--gold)}
+/* every radar scan stays on the board as a green box: its range, with the count in the middle */
+.scan{z-index:1;border:2px solid var(--radar);border-radius:5px;background:repeating-radial-gradient(circle,transparent 0 18%,rgba(69,230,149,.35) 18.500% 19.500%),rgba(3,60,38,.42);pointer-events:none;opacity:.8}
+.scan.dec{border-style:dashed;background:rgba(3,60,38,.2)}
+.board button[data-r]::before{content:attr(data-r);position:absolute;inset:4%;display:grid;place-items:center;font-weight:700;font-size:min(18px,4cqw);color:#042717;background:var(--radar);border-radius:50%;z-index:1;box-shadow:0 0 8px var(--radar)}
+.board button[data-r].hit::before,.board button[data-r].miss::before{inset:-12% -12% auto auto;width:62%;height:62%;font-size:min(13px,2.9cqw)}
+.board button.dec::before{background:#06301b;color:var(--radar);box-shadow:inset 0 0 0 2px var(--radar)}
+.board .last{box-shadow:inset 0 0 0 2px rgba(255,255,255,.9)}
+/* aiming: the sniper sight, the torpedo's path */
+.aimL{position:relative;width:min(100cqw,100cqh);height:min(100cqw,100cqh);pointer-events:none;z-index:3}
+#shade{position:absolute;inset:0;overflow:hidden;border-radius:12px}
+#shade i{position:absolute;border-radius:50%;box-shadow:0 0 0 200vmax rgba(1,14,24,.55)}
+#sight{position:absolute;border-radius:50%;overflow:hidden;box-shadow:0 0 0 5px #11181c,0 0 0 7px #5b6a72,0 0 0 9px #11181c,0 12px 28px rgba(0,0,0,.6);background:#0d4a6e}
+#sight .zoom{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:0;width:100cqw;box-shadow:none}
+#sight .zoom::before{content:'';position:absolute;inset:0;background:url(img/sea.jpg) 0 0/300px}
+#sight .zoom .lab{visibility:hidden}
+#sight .foot{z-index:3;background:rgba(255,60,60,.2);box-shadow:inset 0 0 0 1.500px #ff5a5d}
+#sight::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 22px 7px rgba(0,8,14,.8);background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.18),transparent 38%)}
+#sight>svg{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.path{grid-template:17px repeat(var(--n),minmax(0,1fr))/17px repeat(var(--n),minmax(0,1fr));display:grid;padding:0 4px 4px 0;position:absolute;inset:0}
+.lane{position:relative;border-radius:6px;background:rgba(3,28,45,.35);box-shadow:inset 0 0 0 2px var(--gold);overflow:hidden}
+.lane::before{content:'';position:absolute;inset:0 -40px;background:var(--chev) 0 50%/auto 70%;background-repeat:repeat-x;animation:run .8s linear infinite}
+.lane.d1::before{transform:scaleX(-1);animation-direction:reverse}
+@keyframes run{from{translate:-24px 0}to{translate:0 0}}
+.lane.v{container-type:size}.lane.v::before{inset:auto;left:50%;top:50%;width:calc(100cqh + 80px);height:100cqw;margin:calc(-50cqw) 0 0 calc(-50cqh - 40px);transform:rotate(90deg);animation:run .8s linear infinite}
+.lane.v.d3::before{transform:rotate(-90deg)}
+.arr{pointer-events:auto;place-self:center;width:40px;height:40px;margin:-20px;border:0;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;padding:0;box-shadow:0 3px 10px rgba(0,0,0,.5);z-index:2;opacity:.88}
+.arr svg{width:24px;height:24px}.arr[aria-pressed=true]{background:var(--gold);opacity:1}
+/* one-off effects */
+.fx{position:relative;display:grid;grid-template:17px repeat(var(--n),minmax(0,1fr))/17px repeat(var(--n),minmax(0,1fr));padding:0 4px 4px 0;width:min(100cqw,100cqh);height:min(100cqw,100cqh);overflow:hidden;border-radius:12px;pointer-events:none;z-index:4}
+.fx i{position:relative;pointer-events:none}
+.shell::before{content:'';position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8b98a0,#1b2429);box-shadow:0 0 0 3px rgba(0,0,0,.25);animation:drop var(--impact) ease-in both}
+@keyframes drop{0%{transform:scale(5) translateY(-60%);opacity:0}25%{opacity:1}96%{transform:scale(.5);opacity:1}100%{transform:scale(0);opacity:0}}
+.blast::before,.splash::before{content:'';position:absolute;inset:-45%;border-radius:50%;opacity:0;animation:burst .6s var(--impact) ease-out}
+.blast::before{background:radial-gradient(circle,#fff,#ffd84a 25%,#ff7a1f 48%,rgba(120,20,10,.5) 62%,transparent 70%)}
+.splash::before{background:radial-gradient(circle,rgba(255,255,255,.95) 0 18%,rgba(190,240,255,.35) 30% 44%,#fff 50% 56%,transparent 62%)}
+.guard::before{content:'';position:absolute;inset:-60%;border-radius:50%;border:5px solid var(--gold);background:rgba(255,216,74,.35);opacity:0;animation:burst .9s var(--impact) ease-out}
+@keyframes burst{0%{transform:scale(.2);opacity:1}70%{opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.torp{animation:swim var(--impact) linear both}.torp svg{position:absolute;inset:0;width:100%;height:100%}
+.torp::after{content:'';position:absolute;right:75%;top:38%;width:260%;height:24%;border-radius:99px;background:linear-gradient(270deg,rgba(255,255,255,.85),transparent)}
+@keyframes swim{from{transform:rotate(var(--rot)) translateX(-100%)}98%{opacity:1}to{transform:rotate(var(--rot)) translateX(calc(var(--len)*100%));opacity:0}}
+.scope{border:3px solid var(--radar);border-radius:6px;overflow:hidden;box-shadow:0 0 0 200vmax rgba(1,14,24,.5),0 0 18px var(--radar);background:repeating-radial-gradient(circle,transparent 0 16%,rgba(69,230,149,.7) 16.500% 17.500%),linear-gradient(90deg,transparent 49.500%,rgba(69,230,149,.7) 49.500% 50.500%,transparent 50.500%),linear-gradient(transparent 49.500%,rgba(69,230,149,.7) 49.500% 50.500%,transparent 50.500%),#032a1b;z-index:1}
+.scope::before{content:'';position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 0 62%,rgba(69,230,149,.15) 70%,rgba(69,230,149,.95) 99.500%,transparent 100%);animation:sweep 1.500s linear infinite}
+@keyframes sweep{to{transform:rotate(1turn)}}
+.scope b{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(30px,13cqw,64px)/1 'Saira Stencil One',sans-serif;color:#eafff4;text-shadow:0 0 14px var(--radar),0 0 4px #000;animation:land .4s var(--impact) both}
 .strip{display:flex;justify-content:center;align-items:center;gap:4px 12px;font-size:14px;overflow:hidden}
 .strip i{display:inline-flex;gap:2px;position:relative}.strip i span{width:9px;height:9px;border-radius:2px;background:var(--steel)}
 .strip i.b span{border-radius:50%}.strip i.s span{background:var(--gold)}
 .strip i span.x{background:var(--red)}
 .strip i.gone{opacity:.75}.strip i.gone::after{content:'';position:absolute;left:-2px;right:-2px;top:3.5px;height:2px;background:#fff}
-#pop{grid-row:weap/act-end;grid-column:1/-1;align-self:end;z-index:4;width:100%;max-width:560px;margin:0 auto;background:#fff;color:var(--ink);border-radius:16px;padding:14px;text-align:center;box-shadow:0 0 0 100vmax rgba(4,24,38,.28),0 10px 30px rgba(0,0,0,.45);animation:up .22s ease-out}
+#pop{grid-row:weap/act-end;grid-column:1/-1;align-self:end;z-index:4;width:100%;max-width:560px;margin:0 auto;background:#fff;color:var(--ink);border-radius:16px;padding:14px;text-align:center;box-shadow:0 0 0 100vmax rgba(4,24,38,.28),0 10px 30px rgba(0,0,0,.45);animation:up .25s var(--wait,0s) both}
 #pop h2{font-size:32px;overflow-wrap:anywhere}#pop p{font-size:17px;line-height:1.3;margin:4px 0 12px}
 #pop.hit h2{color:#c4161b}
-@keyframes up{from{transform:translateY(40px);opacity:0}}
+@keyframes up{from{transform:translateY(40px);opacity:0;visibility:hidden}}
+#pop .say{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 12px}#pop .say p{margin:4px 0 0}#pop .say:has(p:empty) p{display:none}#pop h2{font-size:27px}#popI{flex:none;width:52px;height:52px}#popI:empty{display:none}#popI svg{width:100%;height:100%;display:block}
+#pop .say>div{flex:0 1 auto}
 #weap{grid-area:weap;display:flex;gap:6px;width:100%;max-width:560px;margin:0 auto}
-#weap button{flex:1;position:relative;border:0;border-radius:12px;background:rgba(0,0,0,.2);color:#fff;font-size:13px;padding:4px 2px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#weap button{flex:1;position:relative;border:0;border-radius:12px;background:rgba(3,28,45,.6);color:#fff;font-size:13px;padding:4px 2px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 #weap button svg{width:27px;height:27px}
 #weap button[aria-pressed=true]{background:#fff;color:var(--ink)}
 #weap button:disabled{opacity:.4;cursor:default}
 #weap em{position:absolute;top:3px;right:5px;font-style:normal;font-size:13px;font-weight:700}
-#weap .chip{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:rgba(0,0,0,.2);font-size:14px;line-height:1.2}
+#weap .chip{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:rgba(3,28,45,.6);font-size:14px;line-height:1.2}
 #weap .chip b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
 #weap .wide{flex-direction:row;gap:10px;font-size:17px;background:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
 #act{grid-area:act;max-width:560px;margin:0 auto}
@@ -166,20 +216,25 @@ dialog h3{font-size:17px;font-weight:700;margin:20px 0 6px}
 .items .red{color:#c4161b}
 #log{list-style:none;margin:0;padding:0;font-size:15px}#log li{padding:7px 0;border-bottom:1px solid #dde5e9}#log .h,#log .s{color:#c4161b;font-weight:600}
 #net{position:fixed;left:50%;top:calc(76px + var(--t));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 18px;border-radius:22px;font-weight:600;font-size:15px;z-index:7;white-space:nowrap}
-@media(prefers-reduced-motion:reduce){.board .wait::after{animation:none}#pop{animation:none}}
+@media(prefers-reduced-motion:reduce){.board .wait::after{animation:none}#pop{animation:none}body::before,.sea::before,.lane::before,.scope::before,.bob,.roll{animation:none!important}.shell::before,.torp{display:none}}
 </style></head><body>
 
 <main id="homeV">
   <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A battleship at sea">
-    <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0d4a6e"/><stop offset="1" stop-color="#6fb6d3"/></linearGradient><linearGradient id="hull" x2="0" y2="1"><stop stop-color="#b9c4ca"/><stop offset="1" stop-color="#62717a"/></linearGradient></defs>
-    <rect width="400" height="300" fill="url(#sky)"/><circle cx="318" cy="118" r="34" fill="#fff" opacity=".85"/>
-    <path d="M0 196q50-12 100 0t100 0 100 0 100 0v104H0z" fill="#2b83b0"/>
-    <g fill="#9eabb2"><path d="M102 188v-22h52v-20h36v-34h34v34h30v20h54v22z"/><path d="M202 112V70h7v42z"/><path d="M190 86h30v6h-30z"/></g>
-    <g fill="#d5dde1"><path d="M102 188v-22h52v4h-46v18zM154 166v-20h36v5h-30v15zM190 146v-34h34v5h-27v29z"/></g>
-    <g stroke="#4a5860" stroke-width="7" stroke-linecap="round"><path d="M118 170L72 156M284 170l48-14"/></g><path d="M104 176a17 17 0 0 1 34 0zM264 176a17 17 0 0 1 34 0z" fill="#7d8b93"/>
-    <g fill="#274552"><rect x="198" y="122" width="18" height="6"/><rect x="164" y="153" width="8" height="6"/><rect x="178" y="153" width="8" height="6"/><rect x="230" y="153" width="8" height="6"/></g>
-    <path d="M34 184h330l-36 56H70z" fill="url(#hull)"/><path d="M34 184h330l-5 8H40z" fill="#e4eaed"/><path d="M59 222h279l-10 18H70z" fill="#c4262b"/>
-    <path d="M0 232q40-14 80 0t80 0 80 0 80 0 80 0v68H0z" fill="#17608a"/><path d="M0 262q50-12 100 0t100 0 100 0 100 0v38H0z" fill="#0d4a6e"/>
+    <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#173a5e"/><stop offset=".55" stop-color="#d9714e"/><stop offset="1" stop-color="#ffc36b"/></linearGradient><linearGradient id="hull" x2="0" y2="1"><stop stop-color="#aab7be"/><stop offset="1" stop-color="#4c5b64"/></linearGradient><linearGradient id="w1" x2="0" y2="1"><stop stop-color="#e58a5a"/><stop offset=".25" stop-color="#2f7ea6"/><stop offset="1" stop-color="#155a82"/></linearGradient></defs>
+    <rect width="400" height="300" fill="url(#sky)"/><circle cx="306" cy="150" r="42" fill="#ffe9b8"/><circle cx="306" cy="150" r="60" fill="#ffe9b8" opacity=".25"/>
+    <g fill="#ffb27a" opacity=".55"><path d="M20 62q30-14 60 0 26-10 44 4H8z"/><path d="M236 44q34-16 70 0 22-6 38 6H224z"/><path d="M130 104q24-10 48 0 20-6 32 4h-90z"/></g>
+    <g fill="none" stroke="#1d3347" stroke-width="2.500" stroke-linecap="round"><path d="M62 104q6-7 11 0 5-7 11 0M96 84q5-6 9 0 4-6 9 0M352 96q5-6 9 0 4-6 9 0"/></g>
+    <path d="M0 196q50-8 100 0t100 0 100 0 100 0v104H0z" fill="url(#w1)"/><path d="M284 200h44M276 210h60M290 220h32" stroke="#ffe0a3" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <g class="bob">
+    <path d="M178 104q-16-26-44-26t-46-18q26 2 48 0t46 22z" fill="#33424c" opacity=".55"/>
+    <g fill="#74848d"><path d="M102 188v-22h52v-20h36v-34h34v34h30v20h54v22z"/><path d="M202 112V66h7v46z"/><path d="M188 84h34v6h-34zM194 72h22v4h-22z"/><path d="M168 146v-34h16v34z"/></g><path d="M166 112h20v8h-20z" fill="#23303a"/>
+    <g fill="#c9d3d8"><path d="M102 188v-22h52v4h-46v18zM154 166v-20h36v5h-30v15zM190 146v-34h34v5h-27v29z"/></g>
+    <g stroke="#2f3d46" stroke-width="7" stroke-linecap="round"><path d="M116 170L70 154M118 177L68 166M286 170l50-15M286 177l52-9"/></g><path d="M102 180a18 18 0 0 1 36 0zM264 180a18 18 0 0 1 36 0z" fill="#5b6a73"/>
+    <g fill="#ffe08a"><rect x="198" y="122" width="18" height="6"/><rect x="164" y="153" width="8" height="6"/><rect x="178" y="153" width="8" height="6"/><rect x="230" y="153" width="8" height="6"/></g>
+    <path d="M30 184h340l-38 60H70z" fill="url(#hull)"/><path d="M30 184h340l-5 7H35z" fill="#e4eaed"/><path d="M60 226h283l-11 18H70z" fill="#a51d22"/><g fill="#2f3d46"><circle cx="110" cy="206" r="3.500"/><circle cx="140" cy="206" r="3.500"/><circle cx="170" cy="206" r="3.500"/><circle cx="200" cy="206" r="3.500"/><circle cx="230" cy="206" r="3.500"/><circle cx="260" cy="206" r="3.500"/><circle cx="290" cy="206" r="3.500"/></g></g>
+    <path class="roll" d="M-80 234q20-10 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0v70H-80z" fill="#1a6a94"/><path class="roll" d="M-80 234q20-10 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0" fill="none" stroke="#cdeef7" stroke-width="3" opacity=".8"/>
+    <path class="roll back" d="M-100 262q25-12 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0v44H-100z" fill="#0b4467"/>
   </svg>
   <h1>Battleships</h1><p>Hide your fleet. Sink theirs.</p>
   <div class="stack">
@@ -210,12 +265,12 @@ dialog h3{font-size:17px;font-weight:700;margin:20px 0 6px}
   <div id="tabs" role="group" aria-label="Choose a board"></div>
   <div id="codeRow" hidden><p>Code<b id="codeV"></b></p><button id="invite">Share invite</button></div>
   <div id="panes">
-    <section class="pane" id="pFoe"><h3></h3><div class="fit"><div class="board" id="bFoe"></div></div><div class="strip"></div></section>
-    <section class="pane" id="pMe"><h3></h3><div class="fit"><div class="board" id="bMe"></div></div><div class="strip"></div></section>
+    <section class="pane" id="pFoe"><h3></h3><div class="fit"><div class="sea"></div><div class="board" id="bFoe"></div><div class="aimL" id="aimL"><div id="shade" hidden><i></i></div><div id="sight" aria-hidden="true" hidden><div class="board zoom" inert></div></div><div class="path"></div></div><div class="fx" id="fxFoe"></div></div><div class="strip"></div></section>
+    <section class="pane" id="pMe"><h3></h3><div class="fit"><div class="sea"></div><div class="board" id="bMe"></div><div class="fx" id="fxMe"></div></div><div class="strip"></div></section>
   </div>
   <div id="weap"></div>
   <button class="big" id="act"></button>
-  <div id="pop" role="dialog" aria-labelledby="popT" hidden><h2 id="popT"></h2><p id="popP"></p><button class="big" id="popB"></button></div>
+  <div id="pop" role="dialog" aria-labelledby="popT" hidden><div class="say"><i id="popI" aria-hidden="true"></i><div><h2 id="popT"></h2><p id="popP"></p></div></div><button class="big" id="popB"></button></div>
 </main>
 
 <div id="cover" role="dialog" aria-modal="true" aria-labelledby="covT" hidden><div><h2 id="covT"></h2><ul id="covP"></ul><button class="big" id="covB"></button><button class="big line" id="covB2">Main menu</button></div></div>
@@ -264,15 +319,19 @@ function area(i,N,rad){const r=i/N|0,c=i%N,o=[];for(let a=-rad;a<=rad;a++)for(le
 const nine=(i,N)=>area(i,N,1);
 function orth(i,N){const r=i/N|0,c=i%N,o=[];if(r)o.push(i-N);if(r<N-1)o.push(i+N);if(c)o.push(i-1);if(c<N-1)o.push(i+1);return o}
 function spyPatch(i,N,hoard,turn){if(hoard==='shrink'){if(turn>=20)return[i];if(turn>=10)return[i,...orth(i,N)]}return nine(i,N)}
+// a torpedo starts on an edge square and runs straight: 0 from the left, 1 from the right, 2 from the top, 3 from the bottom
+function lane(i,dir,N){const st=[1,-1,N,-N][dir],o=[];for(let k=0;k<N;k++)o.push(i+k*st);return o.filter(j=>j>=0&&j<N*N&&(dir>1||(j/N|0)===(i/N|0)))}
+const laneName=(i,dir,N)=>dir>1?`column ${i%N+1}`:`row ${ROWS[i/N|0]}`;
 // the defender works out what an attack reveals
-function resolve(pieces,N,marks,type,i,usedShields){
+function resolve(pieces,N,marks,type,i,usedShields,dir){
   const ships=shipsOf(pieces),used=new Set(usedShields||[]),sh=new Set(shieldsOf(pieces).filter(j=>!used.has(j)));
   const isShip=j=>!!at(ships,j),out={cells:{}};
   if(type==='radar'||type==='wide')out.radar=area(i,N,type==='wide'?2:1).filter(isShip).length;
   else if(type==='bomb'){let ar=nine(i,N);const s=ar.find(j=>sh.has(j));if(s!=null){out.shield=s;ar=[i]}ar.forEach(j=>out.cells[j]=isShip(j)?2:1)}
+  else if(type==='torpedo')for(const j of lane(i,dir||0,N)){ // runs until it meets a ship; squares already hit let it through
+    if(marks[j]===2)continue;if(sh.has(j)){out.shield=j;break}out.cells[j]=isShip(j)?2:1;if(isShip(j))break}
   else if(sh.has(i))out.shield=i;
-  else{out.cells[i]=isShip(i)?2:1;
-    if(type==='torpedo'&&isShip(i)){const st=[i],seen=new Set(st);while(st.length){const j=st.pop();out.cells[j]=2;for(const k of orth(j,N))if(!seen.has(k)&&isShip(k)){seen.add(k);st.push(k)}}}}
+  else out.cells[i]=isShip(i)?2:1;
   const all={...marks,...out.cells},done=s=>s.cells.every(j=>all[j]===2),was=s=>s.cells.every(j=>marks[j]===2);
   out.sunk=ships.filter(s=>done(s)&&!was(s)).map(s=>({name:s.name,kind:s.kind,cells:s.cells}));
   out.boats=ships.filter(s=>s.kind==='fleet').reduce((n,s)=>n+s.cells.filter(j=>out.cells[j]===2&&marks[j]!==2).length,0);
@@ -293,7 +352,7 @@ function replay(names,actions,cfg){
   const live=p=>inv[p].spy.filter(e=>hoard!=='expire'||turns[p]-e<8);
   const add=(t,c,by,target,o={})=>log.push({t,c,by,target,i:idx,...o});
   for(const a of actions){
-    const p=a.by,tg=a.target,who=names[p],tn=names[tg],where=cellName(a.at,N);idx++;
+    const p=a.by,tg=a.target,who=names[p],tn=names[tg],where=a.type==='torpedo'?laneName(a.at,a.dir||0,N):cellName(a.at,N);idx++;
     if(a.type==='spy'){
       const sp=live(p);if(!sp.length)continue;const e=sp[0];inv[p].spy.splice(inv[p].spy.indexOf(e),1);
       const cut=hoard==='decay'?idx-3*P:-1;let seen=0;
@@ -304,7 +363,7 @@ function replay(names,actions,cfg){
     if(!a.res){pending=a;cur=p;add(`${who} ${wn} ${tn}'s ${where}…`,'',p,tg,{short:`${who} is attacking ${tn}…`});break}
     const b=boards[tg],r=a.res;
     for(const j in r.cells){b.marks[j]=r.cells[j];b.by[j]={p,i:idx}}Object.assign(know[p].cells[tg],r.cells);
-    if(r.radar!=null){b.radar[a.at]=r.radar;know[p].radar[tg][a.at]=r.radar;lastRadar[p]={target:tg,at:a.at,n:r.radar,wide:a.type==='wide'}}
+    if(r.radar!=null){const sc={n:r.radar,w:a.type==='wide'};b.radar[a.at]=sc;know[p].radar[tg][a.at]=sc;lastRadar[p]={target:tg,at:a.at,n:r.radar,wide:a.type==='wide'}}
     if(r.shield!=null)b.shields.push(r.shield);
     b.sunk.push(...(r.sunk||[]));
     let t=`${who} ${wn} ${tn}'s ${where}: `,c='';
@@ -317,7 +376,7 @@ function replay(names,actions,cfg){
     const shortT=(r.sunk||[]).length?`${who} attacked ${tn} and sank the ${(r.sunk||[]).map(s=>s.name).join(' and the ')}!`:r.shield!=null?`${who} attacked ${tn} and hit a Shield.`:`${who} attacked ${tn}.`;
     add(t,c,p,tg,{short:shortT});
     // radar decoding
-    if(cfg.decode&&r.hits&&lastRadar[tg]){const L=lastRadar[tg];know[p].dec[L.target][L.at]=L.n;
+    if(cfg.decode&&r.hits&&lastRadar[tg]){const L=lastRadar[tg];know[p].dec[L.target][L.at]={n:L.n,w:L.wide};
       know[p].intel.push(`Decoded ${tn}'s last radar: ${L.wide?'Big radar':'radar'} over ${names[L.target]}'s ${cellName(L.at,N)} read ${L.n}.`);
       add(`${who} decoded ${tn}'s last radar scan.`,'q',p,tg,{pub:true,gain:`saw ${tn}'s last radar: ${L.n} at ${names[L.target]}'s ${cellName(L.at,N)}`})}
     // losers' boost
@@ -391,14 +450,14 @@ const ICON={shot:svg('<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 
   spy:svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/>'),
   shield:svg('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" fill="currentColor"/>')};
 const LABEL={shot:'Shot',torpedo:'Torpedo',bomb:'Bomb',radar:'Radar',wide:'Big radar',spy:'Spy'};
-const HINT={shot:'Tap a square, then fire.',torpedo:'A hit runs along the whole ship.',bomb:'Hits a 3×3 area.',radar:'Counts ship squares in a 3×3 area.',wide:'Counts ship squares in a 5×5 area.',spy:'Free peek at others\' hits in this area.'};
+const HINT={shot:'Line up your sight, then fire.',torpedo:'Tap a row or column, then pick a side.',bomb:'Hits a 3×3 area.',radar:'Counts ship squares in a 3×3 area.',wide:'Counts ship squares in a 5×5 area.',spy:'Free peek at others\' hits in this area.'};
 function showHow(){
   const c=curCfg()||CFG,has=k=>c[k]>0||k==='shot'||k==='wide'&&c.boost||(k==='torpedo'||k==='bomb')&&c.bonus;
   const row=(k,b,t)=>ICON[k]+`<div><b>${b}</b>${t}</div>`;
   let h=`<p>Take turns to fire at a square. Red is a hit, white is a miss. Sink every enemy ship to win.</p><h3>Your weapons</h3><div class="how">`+row('shot','Shot','Hits 1 square. Never runs out.')+
-    (has('torpedo')?row('torpedo','Torpedo','Hits 1 square. If it hits, it takes out every joined ship square.'):'')+(has('bomb')?row('bomb','Bomb','Hits a 3×3 area.'):'')+
+    (has('torpedo')?row('torpedo','Torpedo','Runs along a row or column from any side. It hits the first ship square it meets, then stops.'):'')+(has('bomb')?row('bomb','Bomb','Hits a 3×3 area.'):'')+
     (has('radar')?row('radar','Radar','Tells you how many ship squares are in a 3×3 area.'):'')+(has('wide')?row('wide','Big radar','The same, over 5×5. Miss 3 in a row to win one.'):'')+
-    (c.vis==='spy'?row('spy','Spy','With 3 or more players: see others\' hits in a 3×3 area. Doesn\'t use your turn.'):'')+(c.shields?row('shield','Shield','Sits on one of your ships. Blocks a shot or torpedo, and shrinks a bomb to 1 square.'):'')+'</div>';
+    (c.vis==='spy'?row('spy','Spy','With 3 or more players: see others\' hits in a 3×3 area. Doesn\'t use your turn.'):'')+(c.shields?row('shield','Shield','Sits on one of your ships. Blocks 1 shot or torpedo, and shrinks a bomb to 1 square.'):'')+'</div>';
   const ex=[c.plunder&&'steal one of that player\'s weapons',c.bonus&&'win a torpedo or bomb',c.vis==='spy'&&c.spyEarn&&'win a Spy Intel (3 or more players)'].filter(Boolean);
   if(ex.length)h+=`<h3>When you sink a ship</h3><p>You ${ex.join(', and ')}.</p>`;
   if(c.decode)h+='<h3>When you hit someone</h3><p>You see the result of their last radar scan.</p>';
@@ -442,23 +501,24 @@ function pickTarget(g){const P=g.names.length,m=Math.max(g.me,0);
   if(S.target!=null&&S.target!==g.me&&S.target<P&&(!g.out.has(S.target)||S.flash||g.phase==='over'))return S.target;
   for(let k=1;k<P;k++){const q=(m+k)%P;if(!g.out.has(q))return q}return (m+1)%P}
 function aimCells(g,w,i){const N=g.cfg.size;return w==='bomb'||w==='radar'?nine(i,N):w==='wide'?area(i,N,2):w==='spy'?spyPatch(i,N,g.cfg.hoard,g.turns[g.me]):[i]}
-const aimable=(g,t,w,i)=>!((w==='shot'||w==='torpedo')&&view(g,g.me,t).marks[i]);
+const aimable=(g,t,w,i)=>!(w==='shot'&&view(g,g.me,t).marks[i]);
 
 /* ---------- telling players what happened ---------- */
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 function describe(g,k,v){
-  const a=g.actions[k],r=a.res,N=g.cfg.size,cell=cellName(a.at,N),mine=a.by===v,who=g.names[a.by],tn=g.names[a.target],scan=a.type==='radar'||a.type==='wide';
+  const a=g.actions[k],r=a.res,N=g.cfg.size,torp=a.type==='torpedo',hitAt=Object.keys(r.cells).find(j=>r.cells[j]===2),cell=torp&&(r.shield!=null||hitAt!=null)?cellName(r.shield!=null?r.shield:+hitAt,N):torp?laneName(a.at,a.dir||0,N):cellName(a.at,N),mine=a.by===v,who=g.names[a.by],tn=g.names[a.target],scan=a.type==='radar'||a.type==='wide';
   const sunk=(r.sunk||[]).map(s=>s.name).join(' and '),gains=g.log.filter(e=>e.i===k+1&&e.gain);
-  let t,s=`${{shot:'Shot at',torpedo:'Torpedo at',bomb:'Bomb on'}[a.type]} ${cell}`,c=r.hits?'hit':'',st;
-  if(scan){t=mine?(r.radar?`${r.radar} ship square${r.radar===1?'':'s'} found!`:'No ships there'):`${who} scanned you`;s=mine?`In the ${a.type==='wide'?'5×5':'3×3'} box around ${cell}.`:`They checked the ${a.type==='wide'?'5×5':'3×3'} box around ${cell}.`;st=mine?`${r.radar} found`:'scanned'}
+  let t,s=`${{shot:'Shot at',torpedo:hitAt!=null||r.shield!=null?'Torpedo struck':'Torpedo ran the length of',bomb:'Bomb on'}[a.type]} ${cell}`,c=r.hits?'hit':'',st;
+  if(scan){t=mine?(r.radar?`${r.radar} ship square${r.radar===1?'':'s'}!`:'No ships there'):`${who} scanned you`;s=mine?`In the green ${a.type==='wide'?'5×5':'3×3'} box around ${cell}.`:`They checked the ${a.type==='wide'?'5×5':'3×3'} box around ${cell}.`;st=mine?`${r.radar} found`:'scanned'}
   else if(r.lost){t=mine?`${tn} is out!`:'You\'re out!';st=mine?'Fleet destroyed!':'All sunk!'}
   else if(sunk){t=mine?`${sunk} sunk!`:`${who} sank your ${sunk}!`;st='Sunk!'}
   else if(r.hits){t=mine?(r.hits>1?`${r.hits} hits!`:'Hit!'):`${who} hit you!`;st=r.hits>1?`${r.hits} hits!`:'Hit!'}
   else if(r.shield!=null){t=mine?'Blocked by a Shield':`Your Shield stopped ${who}`;st='Blocked!'}
   else{t=mine?'Miss':`${who} missed`;st='Miss'}
   if(r.shield!=null)s+=a.type==='bomb'?', shrunk by a Shield':mine?'. There\'s a ship under it, so try again':'. It\'s used up now';
+  const pic=scan?SCOPE:r.shield!=null&&!r.hits?GUARD:r.hits?BOOM:SPLASH;
   const g2=mine?gains.map(e=>e.gain):gains.filter(e=>e.lose).map(e=>e.lose);
-  return {t,s:s+(g2.length?`${/[.]$/.test(s)?'':'.'} ${cap(g2.join(', '))}.`:''),c,st,line:mine?`Your last go: ${cell}, ${st.toLowerCase().replace('!','')}.`:`${t.replace('!','')} at ${cell}.`};
+  return {t,pic,s:s+(g2.length?`${/[.]$/.test(s)?'':'.'} ${cap(g2.join(', '))}.`:''),c,st,line:mine?`Your last go: ${cell}, ${st.toLowerCase().replace('!','')}.`:`${t.replace('!','')} at ${cell}.`};
 }
 const involved=(g,k)=>{const a=g.actions[k];return a.type!=='spy'&&a.res&&(a.by===g.me||a.target===g.me)};
 // results wait in a queue and are shown one at a time in a pop-up
@@ -468,38 +528,62 @@ function announce(g){
   for(let j=S.shown;j<n;j++)if(involved(g,j))S.q.push(j);
   S.shown=n;S.q=S.q.slice(-3);
   if(S.mode==='local'&&S.fired&&!S.flash&&!S.q.length)for(let j=n-1;j>=0;j--)if(involved(g,j)){S.q.push(j);break}
-  if(!S.flash&&S.q.length){const k=S.q.shift(),a=g.actions[k];S.flash=describe(g,k,g.me);S.aim=-1;S.weapon='shot';if(a.by===g.me){S.tab='foe';S.target=a.target}else S.tab='me'}
+  if(!S.flash&&S.q.length){const k=S.q.shift(),a=g.actions[k];S.flash=describe(g,k,g.me);S.aim=-1;S.weapon='shot';if(a.by===g.me){S.tab='foe';S.target=a.target}else S.tab='me';
+    S.flash.fresh=new Set(Object.keys(a.res.cells).map(Number));clearFx();playFx($(a.by===g.me?'fxFoe':'fxMe'),g.cfg.size,a,a.res,a.by===g.me)}
 }
 function drawPop(g){
   const f=S.flash,el=$('pop'),was=el.hidden;el.hidden=!f||S.mode==='local'&&S.cover&&g.phase!=='over';if(el.hidden)return;
-  el.className=f.c;$('popT').textContent=f.t;$('popP').textContent=f.s;
+  el.className=f.c;$('popT').textContent=f.t;put($('popI'),f.pic||'');$('popP').textContent=f.s;
   $('popB').textContent=S.mode==='local'&&S.fired?`End turn, pass to ${g.names[g.cur]}`:g.phase==='over'?'See who won':f.next||(S.mode==='online'&&!S.q.length&&g.cur===g.me&&!g.pending?'Take my turn':'OK');
   if(was)$('popB').focus({preventScroll:true});
 }
-$('popB').onclick=()=>{S.flash=null;S.was=null;
+$('popB').onclick=()=>{S.flash=null;clearFx();S.was=null;
   if(S.mode==='local'&&S.fired){S.fired=false;S.cover=true;S.target=null;S.weapon='shot'}
   render()};
 
+/* ---------- pictures ---------- */
+const HULL=L=>`M6 50Q10 24 44 19L${L*100-84} 19Q${L*100-28} 24 ${L*100-5} 50Q${L*100-28} 76 ${L*100-84} 81L44 81Q10 76 6 50Z`;
+const turret=(x,d=1)=>`<path d="M${x} 43h${40*d}M${x} 57h${40*d}" stroke="#36444d" stroke-width="7"/><rect x="${x-17}" y="33" width="34" height="34" rx="9" fill="#a3b0b7" stroke="#4a5860" stroke-width="4"/>`;
+const plane=(x,y)=>`<path d="M${x} ${y}l-24-5-10-15h-7l5 14-13 2-6-7h-5l3 11-3 11h5l6-7 13 2-5 14h7l10-15z" fill="#e9eef0"/>`;
+const ART={
+  'Aircraft Carrier':`<path class="hull" d="M6 30Q8 14 30 13L430 13Q474 20 495 44L495 58Q474 82 430 87L120 87L96 80L30 80Q8 78 6 66Z" fill="#8d9ba3"/><path d="M20 32Q21 22 34 21L428 21Q464 28 484 47L484 55Q464 74 428 79L124 79L100 72L34 72Q21 71 20 62Z" fill="#4d5b64"/><path d="M36 47H470" stroke="#fff" stroke-width="4" stroke-dasharray="20 13"/><path d="M60 68L330 26" stroke="#ffd84a" stroke-width="4"/><rect x="236" y="68" width="78" height="22" rx="5" fill="#c6d0d5" stroke="#39464e" stroke-width="3"/><circle cx="262" cy="79" r="6" fill="#39464e"/>${plane(404,34)}${plane(410,64)}${plane(120,38)}${plane(196,62)}`,
+  'Battleship':`<path class="hull" d="${HULL(4)}" fill="#8d9ba3"/><path d="M26 50Q30 32 54 29H314Q352 32 376 50Q352 68 314 71H54Q30 68 26 50Z" fill="#b99b6b"/><rect x="142" y="30" width="112" height="40" rx="8" fill="#c6d0d5" stroke="#4a5860" stroke-width="4"/><circle cx="176" cy="50" r="12" fill="#39464e"/><rect x="204" y="36" width="34" height="28" rx="5" fill="#e4eaed"/>${turret(278)}${turret(322)}${turret(84,-1)}`,
+  'Destroyer':`<path class="hull" d="${HULL(3)}" fill="#97a5ad"/><path d="M24 50Q28 33 50 30H218Q254 34 276 50Q254 66 218 70H50Q28 67 24 50Z" fill="#6d7c85"/><circle cx="62" cy="50" r="17" fill="none" stroke="#fff" stroke-width="4"/><path d="M56 42v16M68 42v16M56 50h12" stroke="#fff" stroke-width="4"/><rect x="102" y="33" width="80" height="34" rx="7" fill="#c6d0d5" stroke="#4a5860" stroke-width="4"/><circle cx="126" cy="50" r="9" fill="#39464e"/>${turret(214)}`,
+  'Submarine':`<path d="M26 22L48 50L26 78L14 78L18 50L14 22Z" fill="#26343c"/><path class="hull" d="M12 50Q30 26 84 24H214Q276 26 294 50Q276 74 214 76H84Q30 74 12 50Z" fill="#3e505a"/><path d="M50 40Q84 32 120 32H214Q254 33 272 42" stroke="#74909d" stroke-width="6" fill="none"/><rect x="140" y="34" width="72" height="32" rx="16" fill="#26343c" stroke="#74909d" stroke-width="3"/><circle cx="190" cy="50" r="5" fill="#ffd84a"/><path d="M168 34v-12M168 66v12" stroke="#26343c" stroke-width="10"/>`,
+  'Cruiser':`<path class="hull" d="${HULL(2)}" fill="#97a5ad"/><path d="M24 50Q28 34 48 31H124Q158 35 176 50Q158 65 124 69H48Q28 66 24 50Z" fill="#6d7c85"/><rect x="58" y="33" width="48" height="34" rx="7" fill="#e4eaed" stroke="#4a5860" stroke-width="4"/><circle cx="42" cy="50" r="8" fill="#39464e"/>${turret(130)}`,
+  'Fleet':`<path class="hull" d="M10 50Q12 24 34 23H60Q84 30 95 50Q84 70 60 77H34Q12 76 10 50Z" fill="#e4eaed"/><path d="M22 50Q23 34 38 33H58Q74 38 81 50Q74 62 58 67H38Q23 66 22 50Z" fill="#b9854a"/><rect x="36" y="36" width="24" height="28" rx="6" fill="#d23338"/><path d="M54 38v24" stroke="#cdeef7" stroke-width="5"/>`};
+const shipArt=(name,L,h)=>{const b=name.replace(/ \d+$/,''),w=L*100;return `<svg viewBox="0 0 ${h?w:100} ${h?100:w}" preserveAspectRatio="none" aria-hidden="true"><g${h?'':` transform="translate(100) rotate(90)"`}><g transform="translate(${w/2} 50) scale(.97 .9) translate(${-w/2} -50)">${ART[b]||ART.Destroyer}</g></g></svg>`};
+const BOOM='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 3l9 19 17-12 0 21 21-1-13 17 13 15-20 2 3 21-18-9-10 20-11-19-18 11 2-21-21-2 13-16L3 34l20-4-3-20 19 11z" fill="#d81e24"/><path d="M50 19l7 14 13-7-2 14 14 1-9 10 8 11-14 1 1 14-12-7-7 13-7-13-13 7 2-14-13-2 8-11-8-10 14-2-1-13 12 7z" fill="#ff8a1f"/><circle cx="50" cy="50" r="15" fill="#ffe45c"/><circle cx="50" cy="50" r="7" fill="#fff"/></svg>';
+const TORP='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 30l14 20L8 70h12l10-10V40L20 30z" fill="#b92026"/><path d="M22 38h50q22 2 24 12-2 10-24 12H22z" fill="#2b3840"/><path d="M28 43h44" stroke="#8fa0a9" stroke-width="4"/><path d="M72 38q22 2 24 12-2 10-24 12z" fill="#d23338"/></svg>';
+const SPLASH='<svg viewBox="0 0 100 100"><ellipse cx="50" cy="72" rx="42" ry="14" fill="#8ed0e6"/><ellipse cx="50" cy="72" rx="24" ry="7" fill="#1b6d9c"/><path d="M50 8q10 22 8 58H42q-2-36 8-58zM24 28q12 14 14 38l-10 2Q20 46 24 28zM76 28q-12 14-14 38l10 2q8-22 4-40z" fill="#3f9fc4"/></svg>';
+const SCOPE='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#03321f" stroke="#1c7d50" stroke-width="5"/><path d="M50 50L82 20A44 44 0 0 1 94 50z" fill="#45e695"/><g fill="none" stroke="#45e695" stroke-width="2.500"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="15"/><path d="M6 50h88M50 6v88"/></g><circle cx="34" cy="36" r="5" fill="#eafff4"/></svg>';
+const GUARD='<svg viewBox="0 0 100 100"><path d="M50 6l38 13v28c0 24-18 38-38 47C30 85 12 71 12 47V19z" fill="#e3b41c"/><path d="M50 16l28 10v22c0 17-13 28-28 36z" fill="#ffd84a"/></svg>';
+const url=x=>`url("data:image/svg+xml,${encodeURIComponent(x)}")`;
+document.documentElement.style.setProperty('--boom',url(BOOM));
+document.documentElement.style.setProperty('--chev',url('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M8 5l7 7-7 7" fill="none" stroke="#ffd84a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'));
+
 /* ---------- drawing ---------- */
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+const box=(i,N,q)=>{const a=area(i,N,q),z=a[a.length-1];return `grid-area:${(a[0]/N|0)+2}/${a[0]%N+2}/${(z/N|0)+3}/${z%N+3}`};
 function drawBoard(el,N,o){
   let h='';const pos=i=>`${(i/N|0)+2}/${i%N+2}`;
   for(let k=0;k<N;k++)h+=`<span class="lab" style="grid-area:1/${k+2}">${k+1}</span><span class="lab" style="grid-area:${k+2}/1">${ROWS[k]}</span>`;
   const piece=(s,x)=>{if(s.kind==='shield')return `<i class="sh ${x}" style="grid-area:${pos(s.cells[0])}"></i>`;
-    if(s.kind==='fleet')return s.cells.map(i=>`<i class="ship boat ${x}" style="--len:1;grid-area:${pos(i)}"></i>`).join('');
-    const L=s.cells.length,hz=s.cells[1]-s.cells[0]===1;return `<i class="ship ${hz?'h':'v'} ${x}" style="--len:${L};grid-area:${pos(s.cells[0])}/${hz?`span 1/span ${L}`:`span ${L}/span 1`}"></i>`};
+    if(s.kind==='fleet')return s.cells.map(i=>`<i class="ship boat ${x}" style="grid-area:${pos(i)}">${shipArt('Fleet',1,1)}</i>`).join('');
+    const L=s.cells.length,hz=s.cells[1]-s.cells[0]===1;return `<i class="ship ${hz?'h':'v'} ${x}" style="grid-area:${pos(s.cells[0])}/${hz?`span 1/span ${L}`:`span ${L}/span 1`}">${shipArt(s.name,L,hz)}</i>`};
   for(const s of o.ships||[])h+=piece(s,(o.sunk&&o.sunk.has(s.name)?'sunk ':'')+(o.lift===s.name?'lift':''));
   for(const j of o.used||[])h+=`<i class="sh used" style="grid-area:${pos(j)}"></i>`;
   if(o.ghost)h+=piece(o.ghost,'ghost'+(o.ghost.bad?' bad':''));
   const marks=o.marks||{},radar=o.radar||{},dec=o.dec||{};
-  for(let i=0;i<N*N;i++){const x=marks[i],k=[],s=(o.ships||[]).find(s=>s.cells.includes(i));let rd=radar[i];
-    if(x===2)k.push('hit');else if(x===1)k.push('miss');if(rd==null&&dec[i]!=null){rd=dec[i];k.push('dec')}
-    if(x===2)rd=null;
-    if(o.wait===i)k.push('wait');if(o.last&&o.last.has(i))k.push('last');if(o.aim&&o.aim.includes(i))k.push('aim');
+  for(const [src,c] of [[radar,''],[dec,' dec']])for(const i in src)if(!c||!radar[i])h+=`<i class="scan${c}" style="${box(+i,N,src[i].w?2:1)}"></i>`;
+  for(let i=0;i<N*N;i++){const x=marks[i],k=[],s=(o.ships||[]).find(s=>s.cells.includes(i));let rd=radar[i]&&radar[i].n;
+    if(x===2)k.push('hit');else if(x===1)k.push('miss');if(rd==null&&dec[i]){rd=dec[i].n;k.push('dec')}
+    if(o.fresh&&o.fresh.has(i))k.push('new');
+    if(o.wait===i)k.push('wait');if(o.last&&!o.fresh&&o.last.has(i))k.push('last');
     h+=`<button data-i="${i}" style="grid-area:${pos(i)}"${k.length?` class="${k.join(' ')}"`:''}${rd!=null?` data-r="${rd}"`:''} aria-label="${cellName(i,N)}${x===2?', hit':x===1?', miss':''}${s?', '+esc(s.name):''}${rd!=null?', radar '+rd:''}"></button>`}
   el.style.setProperty('--n',N);el.classList.toggle('tiny',N>12);put(el,h);
 }
-function lastCells(g,target){const v=g.me,a=[...g.actions].reverse().find(a=>a.target===target&&a.type!=='spy'&&a.res&&(a.by===v||target===v||(g.cfg.vis||'shared')==='shared'));if(!a)return null;if(a.type==='radar'||a.type==='wide')return new Set(a.by===v?area(a.at,g.cfg.size,a.type==='wide'?2:1):[]);const c=Object.keys(a.res.cells).map(Number);return new Set(c.length?c:[a.at])}
+function lastCells(g,target){const v=g.me,a=[...g.actions].reverse().find(a=>a.target===target&&a.type!=='spy'&&a.res&&(a.by===v||target===v||(g.cfg.vis||'shared')==='shared'));if(!a)return null;if(a.type==='radar'||a.type==='wide')return new Set();const c=Object.keys(a.res.cells).map(Number);return new Set(c.length?c:a.res.shield!=null?[a.res.shield]:[])}
 function strip(defs,hits,sunk,shields){
   if(defs.length>8)return `${defs.length-sunk.size} of ${defs.length} ships afloat`;
   return defs.map(d=>{const gone=sunk.has(d.name),h=gone?d.len:hits(d);return `<i class="${d.kind==='fleet'?'b':''}${gone?' gone':''}" role="img" aria-label="${esc(d.name)}${gone?', sunk':''}" title="${esc(d.name)}">${Array.from({length:d.len},(_,j)=>`<span${j<h?' class="x"':''}></span>`).join('')}</i>`}).join('')+(shields?`<i class="s" role="img" aria-label="${shields} shields left" title="Shields left">${'<span></span>'.repeat(shields)}</i>`:'');
@@ -517,14 +601,15 @@ function render(){
   const t=pickTarget(g);S.target=t;
   const L=fighting&&g.me>=0?g.left(g.me):null;if(!S.weapon||L&&!(L[S.weapon]>0))S.weapon='shot';
   if(S.aim==null||!act||S.aim>=0&&!aimable(g,t,S.weapon,S.aim))S.aim=-1;
-  $('gameV').className=`${g.phase==='setup'?'placing':g.phase}${act?' armed':''}`;
+  $('gameV').className=`${g.phase==='setup'?'placing':g.phase}${act?' armed':''}${S.weapon==='torpedo'?' lining':''}`;
   $('pFoe').classList.toggle('on',S.tab==='foe');$('pMe').classList.toggle('on',S.tab==='me');
   const none={marks:{},radar:{},sunk:[],shields:[]},myB=g.boards[g.me]||none,tB=g.boards[t]||none,tV=fighting?view(g,g.me,t):none;
   const names=b=>new Set(b.sunk.map(s=>s.name)),pieces=g.pieces||[],usedMine=new Set(myB.shields);
-  if(hidden){drawBoard($('bMe'),N,{});drawBoard($('bFoe'),N,{})}
+  if(hidden){drawBoard($('bMe'),N,{});drawBoard($('bFoe'),N,{});drawAim(g,false)}
   else{
     drawMine(g,myB,names(myB),usedMine);
-    drawBoard($('bFoe'),N,fighting?{ships:g.phase==='over'&&m==='local'?shipsOf(S.ships[t]):tB.sunk,sunk:names(tB),used:tB.shields,marks:tV.marks,radar:tV.radar,dec:tV.dec,wait:g.pending&&g.pending.by===g.me&&g.pending.target===t?g.pending.at:null,last:S.flash&&S.flash.cells?new Set(S.flash.cells):act?null:lastCells(g,t),aim:S.aim>=0?aimCells(g,S.weapon,S.aim):null}:{});
+    drawBoard($('bFoe'),N,fighting?{ships:g.phase==='over'&&m==='local'?shipsOf(S.ships[t]):tB.sunk,sunk:names(tB),used:tB.shields,marks:tV.marks,radar:tV.radar,dec:tV.dec,wait:g.pending&&g.pending.by===g.me&&g.pending.target===t?g.pending.at:null,last:S.flash&&S.flash.cells?new Set(S.flash.cells):act?null:lastCells(g,t),fresh:S.flash&&S.tab==='foe'?S.flash.fresh:null}:{});
+    drawAim(g,act);
   }
   put($('pMe').lastElementChild,hidden?'':strip(defs,d=>{const s=pieces.find(p=>p.name===d.name);return s?s.cells.filter(j=>myB.marks[j]===2).length:0},names(myB),(g.cfg.shields||0)-usedMine.size));
   put($('pFoe').lastElementChild,fighting&&!hidden?strip(defs,()=>0,names(tB),0):'');
@@ -538,14 +623,48 @@ function render(){
   drawMsg(g,act,t);drawTools(g,act,t,L);drawPop(g);
   cover(g);keep(g);
 }
+// the sniper sight: a magnified copy of the board behind cross hairs. Torpedoes show their path instead
+const RET='<svg viewBox="0 0 200 200"><g stroke="#0a1014" fill="none"><path d="M0 100h62M138 100h62M100 0v62M100 138v62" stroke-width="7"/><path d="M60 100h30M110 100h30M100 60v30M100 110v30" stroke-width="2"/><path d="M70 95v10M80 96v8M120 96v8M130 95v10M95 70h10M96 80h8M96 120h8M95 130h10" stroke-width="2"/></g><circle cx="100" cy="100" r="2.600" fill="#ff2d32"/></svg>';
+let sightAt=-1;
+const geo=()=>{const b=$('bFoe'),N=curCfg().size,w=b.offsetWidth;return {N,w,s:(w-21)/N}};
+const zoomOf=w=>({bomb:[1.350,6],radar:[1.350,6],spy:[1.350,6],wide:[1,7.800]}[w]||[1.900,5]);
+function sightGeo(i){const {N,w,s}=geo(),[z,d]=zoomOf(S.weapon),[r,c]=rc(i,N);return {N,w,s,z,D:Math.min(d*s,w*.72)<120?120:Math.min(d*s,w*.8),x:17+(c+.5)*s,y:17+(r+.5)*s}}
+function drawAim(g,act){
+  const p=document.querySelector('.path'),torp=S.weapon==='torpedo',i=S.aim>=0?S.aim:sightAt,N=g.cfg.size;
+  p.style.setProperty('--n',N);
+  if(!act||!torp||S.aim<0)put(p,'');
+  else{const [r,c]=rc(S.aim,N),d=S.dir,ends=[[r,0],[r,N-1],[0,c],[N-1,c]],off=[[-16,0],[16,0],[0,-16],[0,16]],rot=[0,180,90,-90],nm=['left','right','top','bottom'];
+    put(p,`<i class="lane d${d}${d>1?' v':''}" style="grid-area:${d>1?`2/${c+2}/-1/${c+3}`:`${r+2}/2/${r+3}/-1`}"></i>`+ends.map(([a,b],k)=>`<button class="arr" data-side="${k}" aria-pressed="${k===d}" aria-label="From the ${nm[k]}" style="grid-area:${a+2}/${b+2};transform:translate(${off[k][0]}px,${off[k][1]}px) rotate(${rot[k]}deg)">${svg('<path d="M5 12h13M12 5l7 7-7 7" stroke-width="3.500"/>')}</button>`).join(''))}
+  const on=act&&!torp&&i>=0&&$('bFoe').offsetWidth>0;$('sight').hidden=$('shade').hidden=!on;if(!on)return;
+  const q=sightGeo(i),z=$('sight').firstElementChild,st=$('sight').style,foot=aimCells(g,S.weapon,i).map(j=>`<i class="foot" style="grid-area:${(j/N|0)+2}/${j%N+2}"></i>`).join('');
+  st.width=st.height=q.D+'px';st.left=q.x-q.D/2+'px';st.top=q.y-q.D/2+'px';
+  const h=$('shade').firstElementChild.style;h.width=h.height=q.D+'px';h.left=st.left;h.top=st.top;
+  z.style.setProperty('--n',N);z.style.width=z.style.height=q.w+'px';z.style.transform=`translate(${q.D/2-q.x*q.z}px,${q.D/2-q.y*q.z}px) scale(${q.z})`;
+  put(z,$('bFoe').innerHTML.replace(/ (data-i|aria-label)="[^"]*"/g,'')+foot);
+  if(!$('sight').querySelector(':scope>svg'))$('sight').insertAdjacentHTML('beforeend',RET);
+}
+addEventListener('resize',()=>{if(inGame())render()});
+
+// what an attack looks like as it lands. Returns how long until the result shows, in seconds
+function playFx(el,N,a,r,mine){
+  const pos=i=>`grid-area:${(i/N|0)+2}/${i%N+2}`,scan=a.type==='radar'||a.type==='wide';let h='',t=.55;
+  const land=()=>Object.keys(r.cells).map(j=>`<i class="${r.cells[j]===2?'blast':'splash'}" style="${pos(+j)}"></i>`).join('')+(r.shield!=null?`<i class="guard" style="${pos(r.shield)}"></i>`:'');
+  if(scan){t=mine?1.300:.6;h=`<i class="scope" style="${box(a.at,N,a.type==='wide'?2:1)}">${mine?`<b>${r.radar}</b>`:''}</i>`}
+  else if(a.type==='torpedo'){const d=a.dir||0,ln=lane(a.at,d,N),hit=Object.keys(r.cells).find(j=>r.cells[j]===2),end=r.shield!=null?r.shield:hit!=null?+hit:null,n=end==null?N:ln.indexOf(end);t=.250+.110*n;
+    h=`<i class="torp" style="${pos(a.at)};--rot:${[0,180,90,-90][d]}deg;--len:${n}">${TORP}</i>`+(end==null?'':`<i class="${r.shield!=null?'guard':'blast'}" style="${pos(end)}"></i>`)}
+  else h=`<i class="shell" style="${pos(a.at)}"></i>`+land();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)t=0;
+  el.style.setProperty('--n',N);el.innerHTML=h;$('gameV').style.setProperty('--impact',t+'s');$('gameV').style.setProperty('--wait',(t+(t?.450:0))+'s');
+}
+const clearFx=()=>{$('fxFoe').innerHTML=$('fxMe').innerHTML='';$('gameV').style.setProperty('--wait','0s')};
 function drawMine(g,myB,sunk,used){
   const pieces=g.pieces||[],sh=pieces.filter(s=>s.kind==='shield'&&!used.has(s.cells[0]));
-  drawBoard($('bMe'),g.cfg.size,{ships:[...shipsOf(pieces),...sh],sunk,used:myB.shields,marks:myB.marks,last:g.phase==='play'?lastCells(g,g.me):null,lift:drag&&drag.moved?drag.piece.name:null,ghost:drag&&drag.moved?{...drag.piece,cells:drag.cells,bad:drag.bad}:null});
+  drawBoard($('bMe'),g.cfg.size,{ships:[...shipsOf(pieces),...sh],sunk,used:myB.shields,marks:myB.marks,last:g.phase==='play'?lastCells(g,g.me):null,fresh:S.flash&&S.tab==='me'?S.flash.fresh:null,lift:drag&&drag.moved?drag.piece.name:null,ghost:drag&&drag.moved?{...drag.piece,cells:drag.cells,bad:drag.bad}:null});
 }
 function drawMsg(g,act,t){
   const cn=g.names[g.cur],lr=g.lobbyReady||[];let a='',b='',c='';clearTimeout(waitT);
   if(S.mode==='local'&&S.cover&&g.phase!=='over')a='Pass the device';
-  else if(g.phase==='setup'){a=S.mode==='local'?`${g.names[g.me]}, set up your fleet`:'Set up your fleet';b='Drag to move. Tap to turn.'}
+  else if(g.phase==='setup'){a=S.mode==='local'?`${g.names[g.me]}, set up your fleet`:'Set up your fleet';b=matchMedia('(pointer:fine)').matches?'Drag to move. Click a ship to turn it.':'Drag to move. Tap a ship to turn it.';c='go'}
   else if(g.phase==='lobby'){const w=g.names.filter((_,p)=>!lr[p]);
     if(lr.length<2){a='Waiting for friends';b='Share the code so they can join.'}
     else if(w.length){a=`Waiting for ${w[0]}`;b='Still setting up their fleet.'}
@@ -554,7 +673,7 @@ function drawMsg(g,act,t){
   else if(g.phase==='over')a=`${g.names[g.winner]} wins!`;
   else if(S.flash&&(S.mode==='local'||g.cur===g.me))a=S.mode==='local'?`${g.names[g.me]}'s turn`:'Your turn';
   else if(g.me<0){a='You\'re too late';b='This game started without you.'}
-  else if(g.pending&&g.pending.by===g.me){a=`Fired at ${cellName(g.pending.at,g.cfg.size)}`;const k=g.actions.length;if(S.waitK!==k){S.waitK=k;S.waitAt=Date.now()}
+  else if(g.pending&&g.pending.by===g.me){a=g.pending.type==='torpedo'?'Torpedo away!':`Fired at ${cellName(g.pending.at,g.cfg.size)}`;const k=g.actions.length;if(S.waitK!==k){S.waitK=k;S.waitAt=Date.now()}
     const late=Date.now()-S.waitAt>6000;b=late?`${g.names[g.pending.target]} needs to have the game open to answer.`:`Waiting for ${g.names[g.pending.target]}…`;if(!late)waitT=setTimeout(render,6100)}
   else if(act){a=S.mode==='local'?`${g.names[g.me]}, your turn`:'Your turn';b=HINT[S.weapon];c='go'}
   else{a=`${cn}'s turn`;b=g.out.has(g.me)?'Your fleet is sunk, but you can watch.':S.mode==='local'?'':'Hold tight.'}
@@ -570,8 +689,8 @@ function drawTools(g,act,t,L){
     const ks=L&&!g.out.has(g.me)?WEAP.map(x=>x[0]).filter(k=>k==='shot'||(k==='wide'?L.wide>0:k==='spy'?g.cfg.vis==='spy':L[k]>0||g.cfg[k]>0)):[];
     if(ks.length>1)h=ks.map(k=>`<button data-w="${k}" aria-pressed="${act&&S.weapon===k}"${act&&L[k]>0?'':' disabled'}>${ICON[k]}${LABEL[k]}${k==='shot'?'':`<em>${L[k]}</em>`}</button>`).join('');
     if(act&&S.tab==='me'&&!matchMedia('(min-width:900px)').matches)txt=`Aim at ${g.names[t]}`;
-    else if(act&&S.aim>=0)txt=`${VERB[S.weapon]} ${cellName(S.aim,g.cfg.size)}`;
-    else{on=false;txt=S.flash?'…':act?'Tap a square to aim':g.me<0?'Watching':g.pending&&g.pending.by===g.me?'Waiting for the result…':`Waiting for ${g.names[g.cur]}…`}
+    else if(act&&S.aim>=0)txt=S.weapon==='torpedo'?`Launch ${['along','along','down','up'][S.dir]} ${laneName(S.aim,S.dir,g.cfg.size)}`:`${VERB[S.weapon]} ${cellName(S.aim,g.cfg.size)}`;
+    else{on=false;txt=S.flash?'…':act?(S.weapon==='torpedo'?'Tap a row or column':'Tap a square to aim'):g.me<0?'Watching':g.pending&&g.pending.by===g.me?'Waiting for the result…':`Waiting for ${g.names[g.cur]}…`}
   }
   put(w,h);b.textContent=txt;b.disabled=!on;
 }
@@ -609,7 +728,7 @@ $('bMe').addEventListener('pointermove',e=>{if(!drag)return;const N=curCfg().siz
   const g=game();drawMine(g,{marks:{},radar:{},shields:[]},new Set(),new Set())});
 function turnPiece(piece,N){if(piece.kind==='shield')return;const[a,b]=rc(piece.cells[0],N),cs=nearest(piece,!across(piece,N),a,b,N,99);if(cs)setCells(piece,cs)}
 $('bMe').addEventListener('pointerup',()=>{if(!drag)return;const d=drag,N=curCfg().size;drag=null;
-  if(!d.moved)turnPiece(d.piece,N);else{const cs=nearest(d.piece,across(d.piece,N),d.a,d.b,N,d.piece.kind==='shield'?99:2.9);if(cs)setCells(d.piece,cs)}
+  if(!d.moved)turnPiece(d.piece,N);else{const cs=nearest(d.piece,across(d.piece,N),d.a,d.b,N,99);if(cs)setCells(d.piece,cs)}
   render()});
 $('bMe').addEventListener('pointercancel',()=>{drag=null;render()});
 $('bMe').addEventListener('keydown',e=>{const b=e.target.closest('button');if(!b||!placingNow()||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const N=curCfg().size,p=pieceAt(...rc(+b.dataset.i,N),N);if(p){turnPiece(p,N);render()}});
@@ -620,18 +739,36 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   if(v==='me')S.tab='me';else{S.tab='foe';if(S.target!==+v){S.target=+v;S.aim=-1}}render()});
 $('weap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
   if('shuffle' in b.dataset){const f=randomFleet(curCfg());if(S.mode==='local')S.ships[S.p]=f;else S.ships=f}
-  else{S.weapon=b.dataset.w;S.tab='foe'}render()});
-$('bFoe').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=game(),i=+b.dataset.i;if(!g||!canAct(g)||!aimable(g,pickTarget(g),S.weapon,i))return;
-  if(S.aim===i)return attack(i);S.aim=i;render()});
-const hover=i=>{const g=i>=0&&game(),on=new Set(g&&canAct(g)?aimCells(g,S.weapon,i):[]);for(const b of $('bFoe').querySelectorAll('button'))b.classList.toggle('hov',on.has(+b.dataset.i))};
-$('bFoe').addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target.closest('button');if(b)hover(+b.dataset.i)});
-$('bFoe').addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')hover(-1)});
+  else{S.weapon=b.dataset.w;S.aim=-1;sightAt=-1;S.tab='foe'}render()});
+let grab=null;
+const armed=()=>{const g=game();return g&&canAct(g)?g:null};
+function setAim(g,i){if(!aimable(g,pickTarget(g),S.weapon,i))return;
+  if(S.weapon==='torpedo'){const N=g.cfg.size,[r,c]=rc(i,N),d=[c,N-1-c,r,N-1-r];if(S.aim!==i)S.dir=d.indexOf(Math.min(...d))}
+  if(S.aim!==i){S.aim=i;render()}}
+// board square under a point; through the sight, it is the square you can see there
+function squareAt(x,y,through){const b=$('bFoe').getBoundingClientRect(),{N,s}=geo();let px=x-b.left,py=y-b.top;
+  if(through){const q=sightGeo(S.aim);px=q.x+(px-q.x)/q.z;py=q.y+(py-q.y)/q.z}
+  const f=v=>Math.max(0,Math.min(N-1,Math.floor((v-17)/s)));return f(py)*N+f(px)}
+$('bFoe').addEventListener('pointerdown',e=>{const g=armed();if(!g||e.button)return;const b=$('bFoe').getBoundingClientRect();let inside=false,q;
+  if(S.aim>=0&&S.weapon!=='torpedo'){q=sightGeo(S.aim);inside=Math.hypot(e.clientX-b.left-q.x,e.clientY-b.top-q.y)<q.D/2}
+  grab={x:e.clientX,y:e.clientY,inside,from:q,moved:false};$('bFoe').setPointerCapture(e.pointerId);if(!inside)setAim(g,squareAt(e.clientX,e.clientY))});
+$('bFoe').addEventListener('pointermove',e=>{const g=armed();if(!g)return;
+  if(!grab){if(e.pointerType==='mouse'&&S.aim<0&&S.weapon!=='torpedo'){const i=squareAt(e.clientX,e.clientY);if(i!==sightAt){sightAt=i;drawAim(g,true)}}return}
+  const dx=e.clientX-grab.x,dy=e.clientY-grab.y;if(!grab.moved&&Math.hypot(dx,dy)<8)return;grab.moved=true;
+  if(grab.inside){const b=$('bFoe').getBoundingClientRect();setAim(g,squareAt(b.left+grab.from.x+dx,b.top+grab.from.y+dy))}else setAim(g,squareAt(e.clientX,e.clientY))});
+$('bFoe').addEventListener('pointerup',e=>{const d=grab,g=armed();grab=null;if(!d||!g||!d.inside||d.moved)return;
+  const i=squareAt(e.clientX,e.clientY,true);if(i===S.aim){if(e.pointerType==='mouse')attack(i)}else setAim(g,i)});
+$('bFoe').addEventListener('pointercancel',()=>grab=null);
+$('bFoe').addEventListener('pointerleave',()=>{if(sightAt>=0){sightAt=-1;const g=armed();if(g)drawAim(g,true)}});
+$('bFoe').addEventListener('click',e=>{const b=e.target.closest('button'),g=armed();if(!b||e.detail||!g)return;const i=+b.dataset.i;if(S.aim===i)attack(i);else setAim(g,i)}); // keyboard
+$('aimL').addEventListener('click',e=>{const b=e.target.closest('[data-side]');if(b){S.dir=+b.dataset.side;render()}});
 function attack(i){
   const g=game();if(!g||!canAct(g))return;const t=pickTarget(g),w=S.weapon||'shot',L=g.left(g.me);
   if(!(L[w]>0)||g.out.has(t)||t===g.me||!aimable(g,t,w,i))return;
-  S.aim=-1;
-  if(S.mode==='local')S.actions.push({by:g.me,target:t,type:w,at:i,res:w==='spy'?{}:resolve(S.ships[t],S.cfg.size,g.boards[t].marks,w,i,g.boards[t].shields)});
-  else{const m=mySeatCopy();m.actions=[...(m.actions||[]),{t:g.actions.length,target:t,type:w,at:i}];save(m)}
+  const N=g.cfg.size,extra={};if(w==='torpedo'){const [r,c]=rc(i,N);extra.dir=S.dir;i=[r*N,r*N+N-1,c,(N-1)*N+c][S.dir]}
+  S.aim=-1;sightAt=-1;
+  if(S.mode==='local')S.actions.push({by:g.me,target:t,type:w,at:i,...extra,res:w==='spy'?{}:resolve(S.ships[t],N,g.boards[t].marks,w,i,g.boards[t].shields,S.dir)});
+  else{const m=mySeatCopy();m.actions=[...(m.actions||[]),{t:g.actions.length,target:t,type:w,at:i,...extra}];save(m)}
   if(w==='spy'){const n=game().log[0].seen;S.weapon='shot';S.flash={t:n?`${n} hit${n===1?'':'s'} spotted!`:'Nothing to see',s:n?'They are marked in red on the board.':`No recent hits on ${g.names[t]} there.`,c:'',cells:aimCells(g,'spy',i),next:'Now take my shot'}}
   else if(S.mode==='local'){S.fired=true;if(game().winner!=null){S.seen=false;S.fired=false}}
   render();
@@ -662,7 +799,7 @@ $('goLocal').onclick=()=>{S={mode:'localSetup'};showPlayers();render();scrollTo(
 $('goOnline').onclick=()=>{S={mode:'onlineSetup'};render();scrollTo(0,0)};
 $('localGo').onclick=()=>{readNames();ls('bs-np',NP);ls('bs-names',JSON.stringify(NAMES_IN));const names=Array.from({length:NP},(_,k)=>NAMES_IN[k]||'Player '+(k+1));
   S={mode:'local',cfg:{...CFG},names,ships:names.map(()=>randomFleet(CFG)),actions:[],phase:'setup',p:0,cover:true};render()};
-function goHome(){stopPolling();clearTimeout(waitT);drag=null;MINE=null;O={s:[],fleetLoaded:false};S={mode:'home'};if(location.hash)history.replaceState(null,'',location.pathname+location.search);if(ONLINE)err('');render();scrollTo(0,0)}
+function goHome(){stopPolling();clearTimeout(waitT);clearFx();drag=null;MINE=null;O={s:[],fleetLoaded:false};S={mode:'home'};if(location.hash)history.replaceState(null,'',location.pathname+location.search);if(ONLINE)err('');render();scrollTo(0,0)}
 
 /* ---------- online ---------- */
 const API={url:'https://ykrrwntxqiivuumkjvmu.supabase.co',key:'sb_publishable_hnHK011JcpPdVBG9Z5Mj_Q_Bl3HsbWc'},ONLINE=!!API.url;
@@ -683,7 +820,7 @@ function cleanResult(r){r=objOf(r);const o={cells:{},sunk:listOf(r.sunk).map(s=>
   for(const j in objOf(r.cells))if(/^\d{1,3}$/.test(j)&&+j<400)o.cells[j]=r.cells[j]===2?2:1;
   if(r.radar!=null)o.radar=int(r.radar,0,25);if(r.shield!=null)o.shield=int(r.shield,0,399);return o}
 function cleanSeat(d,seat){d=objOf(d);const o={name:String(d.name||'Captain').slice(0,16),ready:!!d.ready,results:{},
-    actions:listOf(d.actions).map(a=>{a=objOf(a);return{t:int(a.t,0,1e6),target:int(a.target,0,5),type:WEAP.some(w=>w[0]===a.type)?a.type:'shot',at:int(a.at,0,399)}})};
+    actions:listOf(d.actions).map(a=>{a=objOf(a);return{t:int(a.t,0,1e6),target:int(a.target,0,5),type:WEAP.some(w=>w[0]===a.type)?a.type:'shot',at:int(a.at,0,399),dir:int(a.dir,0,3)}})};
   for(const k in objOf(d.results))if(/^\d_\d{1,4}$/.test(k))o.results[k]=cleanResult(d.results[k]);
   if(seat===0){o.cfg=cleanCfg(d.cfg);o.started=!!d.started;o.players=listOf(d.players).map(p=>int(p,0,5))}
   return o}
@@ -753,7 +890,7 @@ function onSeats(){
   // answer an attack aimed at me, using my private fleet and shields
   if(g&&g.pending&&g.pending.target===g.me&&O.fleetLoaded&&S.ready&&S.ships.length){
     const a=g.pending,m=mySeatCopy();m.results=m.results||{};const key=a.by+'_'+a.k;
-    if(!m.results[key]){m.results[key]=resolve(S.ships,g.cfg.size,g.boards[g.me].marks,a.type,a.at,g.boards[g.me].shields);O.s[S.seat]=m;save(m)}
+    if(!m.results[key]){m.results[key]=resolve(S.ships,g.cfg.size,g.boards[g.me].marks,a.type,a.at,g.boards[g.me].shields,a.dir);O.s[S.seat]=m;save(m)}
   }
   render();
 }
@@ -766,7 +903,7 @@ function startBattle(){const g=game();if(!g||S.seat!==0||g.phase!=='lobby')retur
 /* ---------- saved games ---------- */
 // a shared-device game survives the app being closed; an online one is rejoined by its code
 function keep(g){
-  if(S.mode==='local')ls('bs-local',g.phase==='over'?'':JSON.stringify({...S,flash:null,aim:-1}));
+  if(S.mode==='local')ls('bs-local',g.phase==='over'?'':JSON.stringify({...S,flash:null,aim:-1,q:[]}));
   else if(S.mode==='online'&&g.phase==='over'&&ls('bs-last')===S.code)ls('bs-last','');
 }
 function savedLocal(){try{const d=JSON.parse(ls('bs-local')||'null');return d&&d.mode==='local'?d:null}catch(e){return null}}
@@ -782,9 +919,12 @@ const invited=()=>{const h=hashCode();if(h&&S.mode!=='local'&&S.mode!=='online')
 addEventListener('hashchange',invited);
 $('myName').value=ls('bs-name')||'';
 if(!ONLINE){for(const id of['create','join'])$(id).disabled=true;err('Online play is not switched on yet.')}
-$('install').hidden=!(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone);
+$('install').hidden=!((/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)&&!navigator.standalone);
 render();
 if(ONLINE&&hashCode()&&hashCode()===ls('bs-last'))rejoin(hashCode());else invited();
+// a page left open for days picks up a new version when it is next looked at (never in the middle of a game)
+const VERSION='2026-12-29';
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||inGame())return;try{const v=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(v&&v!==VERSION&&S.mode==='home')location.reload()}catch(e){}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

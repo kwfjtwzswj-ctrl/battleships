@@ -11,5 +11,5 @@ http.createServer((rq,rs)=>{const u=new URL(rq.url,'http://x');let m;
   const sql=`select to_json(public.battleships_${f}(${args}))`;
   const c=execFile('psql',['-h','127.0.0.1','-p','5499','-U','anon','postgres','-qAt','-v','ON_ERROR_STOP=1','-f','-'],{maxBuffer:1e8},(e,o,er)=>{if(e){console.log(er);rs.writeHead(400);return rs.end(er)}rs.writeHead(200,{'content-type':'application/json'});rs.end(f==='save'?'':o.trim()||'null')});c.stdin.end(sql+';')});return}
  const f=path.join(__dirname,'../app',u.pathname.replace('/battleships/','/').replace(/\/$/,'/index.html'));
- fs.readFile(f,(e,d)=>{if(e){rs.writeHead(404);return rs.end()}rs.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.woff2':'font/woff2'}[path.extname(f)]});rs.end(d)})
+ fs.readFile(f,(e,d)=>{if(e){rs.writeHead(404);return rs.end()}rs.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'}[path.extname(f)]||'application/octet-stream'});rs.end(d)})
 }).listen(8099);
