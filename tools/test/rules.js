@@ -11,3 +11,13 @@ r=resolve([ship,sub],10,{},'torpedo',0,[],0);assert.equal(r.hits,0);assert.equal
 for(const N of[10,20])for(let d=0;d<4;d++)assert.equal(lane([0,N-1,0,N*N-N][d],d,N).length,N);
 for(let i=0;i<300;i++){const F=randomFleet({...DEF,shields:3});for(const s of F)if(s.kind==='shield')assert(F.some(x=>x.kind!=='shield'&&x.cells.includes(s.cells[0])))}
 console.log('rules ok');
+// continue until you miss
+{const two=[ship,sub,sh],cfg={...DEF,vis:'shared',streak:true},acts=[],marks=[{},{}];
+const go=(type,at,c=cfg)=>{const by=replay(['A','B'],acts,c).cur,t=1-by,g=replay(['A','B'],acts,c);acts.push({by,target:t,type,at,res:resolve(two,10,g.boards[t].marks,type,at,g.boards[t].shields,0)});return replay(['A','B'],acts,c).cur===by};
+assert(go('shot',34));assert(go('torpedo',30));assert(!go('shot',0));      // A: hit, hit, miss
+assert(!go('radar',34));assert(!go('bomb',35));                            // B: radar ends the turn; A: bomb over old hits only ends it
+assert(!go('shot',37));                                                    // B: blocked by a Shield
+assert(go('bomb',47));                                                     // A: new hits from a bomb
+const g=replay(['A','B'],acts,cfg);assert.equal(g.turns[0],2);
+assert.equal(replay(['A','B'],acts.slice(0,1),{...cfg,streak:false}).cur,1)}
+console.log('streak ok');

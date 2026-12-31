@@ -193,7 +193,7 @@ input,select{width:100%;min-height:48px;padding:0 14px;border-radius:10px;border
 #cover{position:fixed;inset:0;display:grid;place-items:center;background:var(--deep);padding:calc(20px + var(--t)) 24px calc(20px + var(--b));z-index:5;text-align:center}
 #cover>div{width:100%;max-width:400px}
 #cover h2{font-size:clamp(40px,12vw,60px);margin:0 0 14px;overflow-wrap:anywhere}
-#cover ul{list-style:none;margin:0 0 28px;padding:0;font-size:18px;display:grid;gap:6px}
+#cover ul{max-height:38dvh;overflow-y:auto;list-style:none;margin:0 0 28px;padding:0;font-size:18px;display:grid;gap:6px}
 #cover .big+.big{margin-top:12px}
 dialog{border:0;padding:0;width:min(520px,100%);max-width:100%;max-height:88dvh;margin:auto auto 0;border-radius:20px 20px 0 0;background:#fff;color:var(--ink);overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(4,24,38,.65)}
@@ -287,7 +287,7 @@ dialog h3{font-size:17px;font-weight:700;margin:20px 0 6px}
 /* ---------- rules ---------- */
 const ROWS='ABCDEFGHIJKLMNOPQRST';
 const BASE=[['Aircraft Carrier',5,'line'],['Battleship',4,'line'],['Destroyer',3,'line'],['Submarine',3,'line'],['Cruiser',2,'line'],['Fleet',4,'fleet']];
-const DEF={size:10,scale:false,torpedo:2,bomb:2,radar:3,shields:1,plunder:true,bonus:true,boost:true,decode:true,vis:'spy',spy:1,spyEarn:true,hoard:'decay'};
+const DEF={size:10,scale:false,torpedo:2,bomb:2,radar:3,shields:1,plunder:true,bonus:true,boost:true,decode:true,streak:false,vis:'spy',spy:1,spyEarn:true,hoard:'decay'};
 const WEAP=[['shot','Shot'],['torpedo','Torpedo'],['bomb','Bomb'],['radar','Radar'],['wide','Big radar'],['spy','Spy Intel']];
 const NAMES={torpedo:'torpedo',bomb:'bomb',radar:'radar scan',wide:'big radar'};
 const HOARD={none:'Spy Intel never runs out of power.',decay:'Spy Intel only shows hits from the last 3 rounds, so it is worth more early.',expire:'Each Spy Intel expires 8 of your turns after you get it.',shrink:'Spy Intel shows 3×3 for your first 10 turns, then a plus shape, then 1 square after 20 turns.'};
@@ -347,7 +347,7 @@ function replay(names,actions,cfg){
   const inv=names.map(()=>({torpedo:cfg.torpedo,bomb:cfg.bomb,radar:cfg.radar,wide:0,spy:vis==='spy'?Array(cfg.spy||0).fill(0):[]}));
   const know=names.map(()=>({cells:names.map(()=>({})),radar:names.map(()=>({})),dec:names.map(()=>({})),intel:[]}));
   const turns=names.map(()=>0),miss=names.map(()=>0),lastRadar=names.map(()=>null);
-  const out=new Set(),log=[];let cur=0,pending=null,idx=0;
+  const out=new Set(),log=[],again=new Set();let cur=0,pending=null,idx=0,extra=0; // extra: shots that didn't pass the turn
   const next=p=>{for(let k=1;k<=P;k++){const q=(p+k)%P;if(!out.has(q))return q}return p};
   const live=p=>inv[p].spy.filter(e=>hoard!=='expire'||turns[p]-e<8);
   const add=(t,c,by,target,o={})=>log.push({t,c,by,target,i:idx,...o});
@@ -355,14 +355,16 @@ function replay(names,actions,cfg){
     const p=a.by,tg=a.target,who=names[p],tn=names[tg],where=a.type==='torpedo'?laneName(a.at,a.dir||0,N):cellName(a.at,N);idx++;
     if(a.type==='spy'){
       const sp=live(p);if(!sp.length)continue;const e=sp[0];inv[p].spy.splice(inv[p].spy.indexOf(e),1);
-      const cut=hoard==='decay'?idx-3*P:-1;let seen=0;
-      for(const j of spyPatch(a.at,N,hoard,turns[p])){const m=boards[tg].marks[j];if(m&&boards[tg].by[j].i>=cut){know[p].cells[tg][j]=m;if(m===2)seen++}}
+      const cut=hoard==='decay'?idx-extra-3*P:-1;let seen=0;
+      for(const j of spyPatch(a.at,N,hoard,turns[p])){const m=boards[tg].marks[j];if(m&&boards[tg].by[j].r>=cut){know[p].cells[tg][j]=m;if(m===2)seen++}}
       add(`${who} used Spy Intel on ${tn}'s ${where}: ${seen} hit${seen===1?'':'s'} seen.`,'q',p,tg,{priv:true,seen});continue}
     if(a.type!=='shot'&&inv[p][a.type]>0)inv[p][a.type]--;
     const wn={shot:'fires at',torpedo:'torpedoes',bomb:'bombs',radar:'sweeps radar over',wide:'sweeps Big radar over'}[a.type];
     if(!a.res){pending=a;cur=p;add(`${who} ${wn} ${tn}'s ${where}…`,'',p,tg,{short:`${who} is attacking ${tn}…`});break}
     const b=boards[tg],r=a.res;
-    for(const j in r.cells){b.marks[j]=r.cells[j];b.by[j]={p,i:idx}}Object.assign(know[p].cells[tg],r.cells);
+    // continue until you miss: any newly hit ship square keeps the turn (radar never hits, a Shield block is no hit)
+    const more=!!cfg.streak&&Object.keys(r.cells).some(j=>r.cells[j]===2&&b.marks[j]!==2);
+    for(const j in r.cells){b.marks[j]=r.cells[j];b.by[j]={p,r:idx-extra}}Object.assign(know[p].cells[tg],r.cells);
     if(r.radar!=null){const sc={n:r.radar,w:a.type==='wide'};b.radar[a.at]=sc;know[p].radar[tg][a.at]=sc;lastRadar[p]={target:tg,at:a.at,n:r.radar,wide:a.type==='wide'}}
     if(r.shield!=null)b.shields.push(r.shield);
     b.sunk.push(...(r.sunk||[]));
@@ -386,13 +388,12 @@ function replay(names,actions,cfg){
       if(cfg.plunder){const ks=['torpedo','bomb','radar','wide'].filter(x=>inv[tg][x]>0);if(ks.length){const x=ks[rnd(idx,k+1)%ks.length];inv[tg][x]--;inv[p][x]++;add(`${who} plundered a ${NAMES[x]} from ${tn}!`,'g',p,tg,{pub:true,gain:`stole a ${NAMES[x]}`,lose:`they stole a ${NAMES[x]}`})}}
       if(cfg.bonus){const x=['torpedo','bomb'][rnd(idx,k+7)%2];inv[p][x]++;add(`${who} earned a bonus ${NAMES[x]}.`,'g',p,tg,{pub:true,gain:`won a ${NAMES[x]}`})}
       if(vis==='spy'&&cfg.spyEarn){inv[p].spy.push(turns[p]);add(`${who} earned a Spy Intel.`,'g',p,tg,{pub:true,gain:'won a Spy Intel'})}});
-    turns[p]++;
     if(r.lost){out.add(tg);add(`${tn} has been knocked out!`,'s',p,tg,{pub:true})}
-    cur=next(p);
+    if(more){again.add(idx-1);extra++;cur=p}else{turns[p]++;cur=next(p)}
   }
   const alive=names.map((_,p)=>p).filter(p=>!out.has(p));
   const left=p=>({shot:Infinity,torpedo:inv[p].torpedo,bomb:inv[p].bomb,radar:inv[p].radar,wide:inv[p].wide,spy:live(p).length});
-  return {boards,know,turns,left,out,cur,pending,log:log.reverse(),winner:!pending&&alive.length===1&&actions.length?alive[0]:null};
+  return {boards,know,turns,left,out,again,cur,pending,log:log.reverse(),winner:!pending&&alive.length===1&&actions.length?alive[0]:null};
 }
 // what captain v can see of target t's waters
 function view(g,v,t){
@@ -407,7 +408,7 @@ const logFor=(g,v)=>g.log.flatMap(e=>{const open=g.phase==='over'||e.by===v;
 
 /* ---------- settings ---------- */
 const CLASSIC={...DEF,torpedo:0,bomb:0,radar:0,shields:0,plunder:false,bonus:false,boost:false,decode:false,vis:'shared'};
-const FLAGS=['scale','plunder','bonus','boost','decode','spyEarn'];
+const FLAGS=['scale','plunder','bonus','boost','decode','streak','spyEarn'];
 let CFG={...DEF};try{CFG={...DEF,...JSON.parse(ls('bs-cfg')||'{}')}}catch(e){}
 const ROWSET=[
   ['Board'],
@@ -416,6 +417,7 @@ const ROWSET=[
   ['Each player starts with'],
   ['torpedo','Torpedoes','step',20],['bomb','Bombs','step',20],['radar','Radar scans','step',20],['shields','Shields','step',5],
   ['Extra rules'],
+  ['streak','Continue until you miss','tog','Hit a ship and you go again.'],
   ['plunder','Plunder','tog','Sink a ship to steal one of its owner\'s weapons.'],
   ['bonus','Bonus weapons','tog','Sink a ship to win a torpedo or bomb.'],
   ['boost','Losers\' boost','tog','Miss 3 in a row to win a 5×5 radar.'],
@@ -431,14 +433,14 @@ function showCfg(){
     if(type==='step')return `<div class="set"><span>${n}</span><div class="step"><button data-k="${k}" data-d="-1" aria-label="Fewer: ${n}"${v<=0?' disabled':''}>−</button><b>${v}</b><button data-k="${k}" data-d="1" aria-label="More: ${n}"${v>=x?' disabled':''}>+</button></div></div>`;
     if(type==='tog')return `<div class="set"><span>${n}<small>${x}</small></span><button class="tog" role="switch" aria-checked="${!!v}" aria-label="${n}" data-k="${k}"></button></div>`;
     return `<div class="set" style="display:block;padding:10px 0 14px"><label for="c-${k}">${n}</label><select id="c-${k}" data-k="${k}">${x.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('')}</select>${k==='hoard'?`<small style="margin-top:6px">${HOARD[v]}</small>`:''}</div>`}).join('');
-  const same=o=>Object.keys(DEF).every(k=>CFG[k]===o[k]||['size','scale','spy','spyEarn','hoard'].includes(k));
+  const same=o=>Object.keys(DEF).every(k=>CFG[k]===o[k]||['size','scale','streak','spy','spyEarn','hoard'].includes(k));
   for(const b of $('preset').children)b.setAttribute('aria-pressed',same(b.dataset.p==='full'?DEF:CLASSIC));
 }
 function setCfg(o){Object.assign(CFG,o);ls('bs-cfg',JSON.stringify(CFG));showCfg()}
 $('setRows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,d=b.dataset.d;setCfg({[k]:d?Math.max(0,CFG[k]+ +d):!CFG[k]});
   const again=document.querySelector(`#setRows [data-k="${k}"]${d?`[data-d="${d}"]`:''}`);if(again)again.focus({preventScroll:true})});
 $('setRows').addEventListener('change',e=>{const k=e.target.dataset.k;setCfg({[k]:k==='size'?+e.target.value:e.target.value})});
-$('preset').addEventListener('click',e=>{const p=e.target.dataset.p;if(p){const {size,scale}=CFG;setCfg({...(p==='full'?DEF:CLASSIC),size,scale})}});
+$('preset').addEventListener('click',e=>{const p=e.target.dataset.p;if(p){const {size,scale,streak}=CFG;setCfg({...(p==='full'?DEF:CLASSIC),size,scale,streak})}});
 
 /* ---------- icons and help ---------- */
 const svg=s=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s}</svg>`;
@@ -454,7 +456,7 @@ const HINT={shot:'Line up your sight, then fire.',torpedo:'Tap a row or column, 
 function showHow(){
   const c=curCfg()||CFG,has=k=>c[k]>0||k==='shot'||k==='wide'&&c.boost||(k==='torpedo'||k==='bomb')&&c.bonus;
   const row=(k,b,t)=>ICON[k]+`<div><b>${b}</b>${t}</div>`;
-  let h=`<p>Take turns to fire at a square. Red is a hit, white is a miss. Sink every enemy ship to win.</p><h3>Your weapons</h3><div class="how">`+row('shot','Shot','Hits 1 square. Never runs out.')+
+  let h=`<p>Take turns to fire at a square. Red is a hit, white is a miss. Sink every enemy ship to win.</p>${c.streak?'<p>Hit a ship and you go again. Your turn ends when you miss, are blocked or use radar.</p>':''}<h3>Your weapons</h3><div class="how">`+row('shot','Shot','Hits 1 square. Never runs out.')+
     (has('torpedo')?row('torpedo','Torpedo','Runs along a row or column from any side. It hits the first ship square it meets, then stops.'):'')+(has('bomb')?row('bomb','Bomb','Hits a 3×3 area.'):'')+
     (has('radar')?row('radar','Radar','Tells you how many ship squares are in a 3×3 area.'):'')+(has('wide')?row('wide','Big radar','The same, over 5×5. Miss 3 in a row to win one.'):'')+
     (c.vis==='spy'?row('spy','Spy','With 3 or more players: see others\' hits in a 3×3 area. Doesn\'t use your turn.'):'')+(c.shields?row('shield','Shield','Sits on one of your ships. Blocks 1 shot or torpedo, and shrinks a bomb to 1 square.'):'')+'</div>';
@@ -518,7 +520,10 @@ function describe(g,k,v){
   if(r.shield!=null)s+=a.type==='bomb'?', shrunk by a Shield':mine?'. There\'s a ship under it, so try again':'. It\'s used up now';
   const pic=scan?SCOPE:r.shield!=null&&!r.hits?GUARD:r.hits?BOOM:SPLASH;
   const g2=mine?gains.map(e=>e.gain):gains.filter(e=>e.lose).map(e=>e.lose);
-  return {t,pic,s:s+(g2.length?`${/[.]$/.test(s)?'':'.'} ${cap(g2.join(', '))}.`:''),c,st,line:mine?`Your last go: ${cell}, ${st.toLowerCase().replace('!','')}.`:`${t.replace('!','')} at ${cell}.`};
+  const more=g.again.has(k)&&g.winner==null;
+  if(g2.length)s+=`${/[.]$/.test(s)?'':'.'} ${cap(g2.join(', '))}.`;
+  if(more)s+=`${/[.]$/.test(s)?'':'.'} ${mine?'Go again':'They go again'}.`;
+  return {t,pic,s,c,st,again:more&&mine,line:mine?`Your last go: ${cell}, ${st.toLowerCase().replace('!','')}.`:`${t.replace('!','')} at ${cell}.`};
 }
 const involved=(g,k)=>{const a=g.actions[k];return a.type!=='spy'&&a.res&&(a.by===g.me||a.target===g.me)};
 // results wait in a queue and are shown one at a time in a pop-up
@@ -534,7 +539,7 @@ function announce(g){
 function drawPop(g){
   const f=S.flash,el=$('pop'),was=el.hidden;el.hidden=!f||S.mode==='local'&&S.cover&&g.phase!=='over';if(el.hidden)return;
   el.className=f.c;$('popT').textContent=f.t;put($('popI'),f.pic||'');$('popP').textContent=f.s;
-  $('popB').textContent=S.mode==='local'&&S.fired?`End turn, pass to ${g.names[g.cur]}`:g.phase==='over'?'See who won':f.next||(S.mode==='online'&&!S.q.length&&g.cur===g.me&&!g.pending?'Take my turn':'OK');
+  $('popB').textContent=S.mode==='local'&&S.fired?`End turn, pass to ${g.names[g.cur]}`:g.phase==='over'?'See who won':f.next||(f.again?'Shoot again':S.mode==='online'&&!S.q.length&&g.cur===g.me&&!g.pending?'Take my turn':'OK');
   if(was)$('popB').focus({preventScroll:true});
 }
 $('popB').onclick=()=>{S.flash=null;clearFx();S.was=null;
@@ -770,7 +775,7 @@ function attack(i){
   if(S.mode==='local')S.actions.push({by:g.me,target:t,type:w,at:i,...extra,res:w==='spy'?{}:resolve(S.ships[t],N,g.boards[t].marks,w,i,g.boards[t].shields,S.dir)});
   else{const m=mySeatCopy();m.actions=[...(m.actions||[]),{t:g.actions.length,target:t,type:w,at:i,...extra}];save(m)}
   if(w==='spy'){const n=game().log[0].seen;S.weapon='shot';S.flash={t:n?`${n} hit${n===1?'':'s'} spotted!`:'Nothing to see',s:n?'They are marked in red on the board.':`No recent hits on ${g.names[t]} there.`,c:'',cells:aimCells(g,'spy',i),next:'Now take my shot'}}
-  else if(S.mode==='local'){S.fired=true;if(game().winner!=null){S.seen=false;S.fired=false}}
+  else if(S.mode==='local'){const n=game();if(n.winner!=null)S.seen=false;else S.fired=!n.again.has(S.actions.length-1)}
   render();
 }
 $('act').onclick=()=>{
@@ -923,7 +928,7 @@ $('install').hidden=!((/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(
 render();
 if(ONLINE&&hashCode()&&hashCode()===ls('bs-last'))rejoin(hashCode());else invited();
 // a page left open for days picks up a new version when it is next looked at (never in the middle of a game)
-const VERSION='2026-12-29';
+const VERSION='2026-12-31';
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||inGame())return;try{const v=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(v&&v!==VERSION&&S.mode==='home')location.reload()}catch(e){}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
